@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FF3D9A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="つかむ！">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>つかむ！</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap">
+<style>
+/* ===== 色（彩度高め・テンション上がる配色） ===== */
+:root{
+  --bg1:#FFE9F6;--bg2:#F1E6FF;--ink:#2A1240;--sub:#7D6A92;--card:#fff;
+  --pink:#FF2E93;--pink-dk:#D1157A;--pink-l:#FFD6EC;
+  --vio:#7B2FF7;--vio-dk:#5A17C9;--vio-l:#E7DAFF;
+  --lemon:#FFE14D;--lemon-dk:#E8BE00;--lemon-l:#FFF6C2;
+  --cyan:#00C8F0;--cyan-dk:#0097BC;--cyan-l:#D2F6FF;
+  --orange:#FF7A1A;--orange-l:#FFE3CC;
+  --mint:#00D9A0;--mint-dk:#00A87B;--mint-l:#CCF8EA;
+  --grad:linear-gradient(120deg,#FF2E93 0%,#B53CFF 55%,#6A3BFF 100%);
+  --grad2:linear-gradient(120deg,#FFE14D,#FF9A3D);
+  --line:#F0DDF0;--r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Noto Sans JP",system-ui,sans-serif;font-weight:700}
+body{overflow-x:hidden;background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;min-height:100vh;padding:env(safe-area-inset-top) 0 calc(92px + env(safe-area-inset-bottom))}
+button{font-family:inherit;font-weight:800;cursor:pointer;color:inherit;border:none}
+input,textarea,select{font-family:inherit;font-size:16px;font-weight:700;color:var(--ink)}
+.wrap{max-width:520px;margin:0 auto;padding:12px 14px}
+.hide{display:none!important}
+
+/* ===== ヘッダー ===== */
+.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px}
+.top .pet-mini{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 3px 0 var(--pink-l);flex:0 0 auto;overflow:hidden}
+.top .lv{flex:1}
+.top .lv b{font-size:15px}
+.top .lv small{color:var(--sub);font-size:11px;margin-left:4px}
+.xpbar{height:12px;background:#fff;border-radius:99px;margin-top:4px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.08)}
+.xpbar i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .6s cubic-bezier(.2,1.4,.4,1)}
+.capsule-pill{background:var(--grad2);color:#5A2A00;border-radius:99px;padding:8px 12px;font-size:14px;box-shadow:0 3px 0 #E07A12}
+.count{display:flex;gap:8px;margin-bottom:12px}
+.count .pill{flex:1;background:var(--ink);color:#fff;border-radius:16px;padding:10px 12px;font-size:12px}
+.count .pill b{font-size:22px;color:var(--lemon);margin:0 2px}
+.count .pill.alt{background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.count .pill.alt b{color:var(--pink)}
+
+/* ===== カード ===== */
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:0 4px 0 rgba(123,47,247,.12),0 10px 24px rgba(123,47,247,.08)}
+.h{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:900;margin:0 0 12px}
+.h .tag{font-size:11px;background:var(--vio-l);color:var(--vio-dk);padding:3px 9px;border-radius:99px;font-weight:800}
+.h .r{margin-left:auto}
+.help{font-size:12.5px;color:var(--sub);line-height:1.6;margin:4px 0}
+
+/* ===== ボタン ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:16px;padding:12px 16px;font-size:15px;background:var(--vio-l);color:var(--vio-dk);box-shadow:0 4px 0 #C9B3FF;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #C9B3FF}
+.btn.main{background:var(--grad);color:#fff;box-shadow:0 5px 0 #8A1FB8}
+.btn.main:active{box-shadow:0 2px 0 #8A1FB8}
+.btn.yel{background:var(--lemon);color:#5A3A00;box-shadow:0 4px 0 var(--lemon-dk)}
+.btn.mint{background:var(--mint);color:#fff;box-shadow:0 4px 0 var(--mint-dk)}
+.btn.ghost{background:#fff;color:var(--sub);box-shadow:0 3px 0 var(--line)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:12px}
+.btn.w{width:100%}
+.row{display:flex;gap:8px;align-items:center}
+.row>.btn{flex:1}
+
+/* ===== いまやる1つ ===== */
+.hero{background:var(--grad);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero .lbl{font-size:12px;letter-spacing:.12em;opacity:.9}
+.hero .ttl{font-size:26px;font-weight:900;margin:6px 0 4px;line-height:1.3}
+.hero .how{font-size:13.5px;line-height:1.6;opacity:.95;margin-bottom:14px}
+.hero .min{display:inline-block;background:rgba(255,255,255,.22);border-radius:99px;padding:3px 10px;font-size:12px;margin-left:6px;vertical-align:middle}
+.hero .btn.start{background:var(--lemon);color:#5A3A00;box-shadow:0 5px 0 var(--lemon-dk);font-size:18px;padding:14px}
+.hero .btn.done{background:rgba(255,255,255,.95);color:var(--pink-dk);box-shadow:0 5px 0 rgba(0,0,0,.18);font-size:16px;padding:14px}
+.hero.clear{background:linear-gradient(120deg,#00D9A0,#00C8F0)}
+
+/* ===== モード ===== */
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mode{border-radius:14px;padding:8px 2px;background:#F6F0FF;font-size:12px;text-align:center;line-height:1.3;box-shadow:0 3px 0 #E3D6FF}
+.mode i{display:block;font-style:normal;font-size:20px}
+.mode.on{background:var(--pink);color:#fff;box-shadow:0 3px 0 var(--pink-dk)}
+
+/* ===== 練習リスト ===== */
+.items{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.it{display:flex;align-items:center;gap:10px;background:#FAF6FF;border-radius:16px;padding:10px 12px}
+.it .ck{width:34px;height:34px;flex:0 0 34px;border-radius:12px;border:3px solid #D9C8FF;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.it.done{background:var(--mint-l)}
+.it.done .ck{background:var(--mint);border-color:var(--mint)}
+.it .tx{flex:1;font-size:14.5px}
+.it .tx small{display:block;color:var(--sub);font-size:11.5px;font-weight:700}
+.it.done .tx{color:var(--mint-dk)}
+.it .play{background:var(--vio);color:#fff;border-radius:12px;padding:8px 10px;font-size:13px;box-shadow:0 3px 0 var(--vio-dk)}
+.ring{width:54px;height:54px;flex:0 0 54px}
+
+/* ===== ガチャ ===== */
+.gacha-btn{width:100%;border-radius:20px;padding:18px;font-size:19px;background:conic-gradient(from 200deg,#FF2E93,#FFE14D,#00C8F0,#7B2FF7,#FF2E93);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 5px 0 #8A1FB8}
+.gacha-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8A1FB8}
+.odai{border:3px dashed var(--pink);border-radius:20px;padding:14px;margin-top:12px;background:#FFF7FC;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+.odai .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border-radius:99px;padding:5px 11px;font-size:13px;font-weight:800}
+.c-age{background:var(--cyan-l);color:var(--cyan-dk)}
+.c-per{background:var(--pink-l);color:var(--pink-dk)}
+.c-emo{background:var(--lemon-l);color:#9A6A00}
+.odai .line{font-size:21px;font-weight:900;line-height:1.5;margin:6px 0 12px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* ===== 週スタンプ ===== */
+.stamps{display:flex;gap:6px;justify-content:space-between}
+.stamp{flex:1;text-align:center;font-size:11px;color:var(--sub)}
+.stamp i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1;border-radius:50%;background:#F3ECFA;font-style:normal;font-size:20px;margin-bottom:3px}
+.stamp.on i{background:var(--grad2);box-shadow:0 3px 0 #E07A12}
+.stamp.today i{outline:3px solid var(--pink);outline-offset:2px}
+
+/* ===== チェックリスト（目標） ===== */
+.goals{display:flex;flex-direction:column;gap:6px}
+.g{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:2px dotted var(--line)}
+.g:last-child{border-bottom:none}
+.g .ck{width:26px;height:26px;flex:0 0 26px;border-radius:9px;border:3px solid #E2C8F0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.g.done .ck{background:var(--pink);border-color:var(--pink)}
+.g.done .t{color:var(--sub);text-decoration:line-through;text-decoration-color:var(--pink)}
+.g .t{flex:1;font-size:14px;line-height:1.45}
+.g .x{color:#D7C6E0;font-size:18px;padding:0 4px;background:none}
+.add{display:flex;gap:6px;margin-top:8px}
+.add input{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:9px 10px;background:#FFFBFE}
+
+/* ===== ゴール ===== */
+.goalcard{background:var(--ink);color:#fff;text-align:center;padding:22px 16px}
+.goalcard .k{font-size:12px;letter-spacing:.2em;color:var(--lemon)}
+.goalcard .gt{font-size:22px;font-weight:900;line-height:1.45;margin:8px 0}
+.goalcard .days{font-size:13px;opacity:.85}
+.goalcard .days b{font-size:40px;color:var(--lemon);margin:0 4px}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pillar{border-radius:16px;padding:12px 8px;text-align:center;font-size:12px;line-height:1.5}
+.pillar i{display:block;font-style:normal;font-size:24px}
+.pillar b{display:block;font-size:13.5px;margin:2px 0}
+.p1{background:var(--pink-l)}.p2{background:var(--cyan-l)}.p3{background:var(--lemon-l)}
+.phase{position:relative;padding:0 0 14px 34px}
+.phase::before{content:"";position:absolute;left:12px;top:26px;bottom:0;width:4px;background:#EBDDF7;border-radius:4px}
+.phase:last-child::before{display:none}
+.phase .dot{position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:#EBDDF7;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}
+.phase.now .dot{background:var(--pink);box-shadow:0 0 0 5px var(--pink-l)}
+.phase.past .dot{background:var(--mint)}
+.phase .pn{font-size:16px;font-weight:900}
+.phase .pr{font-size:11.5px;color:var(--sub);margin-left:6px}
+.phase.now .pbox{background:#FFF4FA;border-radius:16px;padding:6px 10px;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kpi{background:#FAF6FF;border-radius:16px;padding:10px 12px;font-size:12px;color:var(--sub)}
+.kpi b{display:block;font-size:22px;color:var(--ink)}
+.kpi b small{font-size:12px;color:var(--sub)}
+.bar{height:8px;background:#EDE3F7;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--grad)}
+
+/* ===== オーディション ===== */
+.aud{border-radius:18px;padding:12px 14px;background:#FAF6FF;margin-bottom:10px;border-left:8px solid var(--vio)}
+.aud .at{font-size:16px;font-weight:900}
+.aud .as{font-size:12px;color:var(--sub);margin-top:2px}
+.aud .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.st{border-radius:99px;padding:4px 10px;font-size:12px;color:#fff}
+.st-prep{background:var(--orange)}.st-sent{background:var(--vio)}.st-studio{background:var(--cyan)}.st-win{background:var(--pink)}.st-lose{background:#A79BB5}
+.aud.s-prep{border-color:var(--orange)}.aud.s-studio{border-color:var(--cyan)}.aud.s-win{border-color:var(--pink);background:#FFF0F8}.aud.s-lose{border-color:#C9BED6}
+.dl{font-size:12px;border-radius:99px;padding:4px 10px;background:#fff}
+.dl.hot{background:var(--pink);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stats4 div{background:#FAF6FF;border-radius:14px;padding:8px 2px;font-size:11px;color:var(--sub)}
+.stats4 b{display:block;font-size:22px;color:var(--ink)}
+
+/* ===== きろく ===== */
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px}
+.heat i{width:100%;aspect-ratio:1;border-radius:5px;background:#F0E7F8}
+.heat i.l1{background:#FFC2E1}.heat i.l2{background:#FF7DBE}.heat i.l3{background:#FF2E93}.heat i.l4{background:#B53CFF}
+.heat i.t{outline:2px solid var(--ink)}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:4px}
+.field input,.field textarea,.field select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px;background:#FFFBFE}
+.field textarea{min-height:64px;resize:vertical}
+.score{display:flex;gap:4px;flex-wrap:wrap}
+.score button{width:36px;height:36px;border-radius:10px;background:#F3ECFA;font-size:14px}
+.score button.on{background:var(--pink);color:#fff}
+.list-mini{display:flex;flex-direction:column;gap:6px}
+.lm{display:flex;gap:8px;align-items:flex-start;background:#FAF6FF;border-radius:14px;padding:9px 11px;font-size:13px;line-height:1.5}
+.lm .d{color:var(--sub);font-size:11px;white-space:nowrap;margin-top:2px}
+.lm .b{flex:1}
+.lm .x{background:none;color:#D7C6E0;font-size:16px}
+.charcards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cc{background:linear-gradient(160deg,#FFF0F8,#F1E8FF);border-radius:16px;padding:10px 12px;font-size:12px;position:relative}
+.cc b{display:block;font-size:15px}
+.cc .x{position:absolute;right:6px;top:4px;background:none;color:#D7C6E0;font-size:15px}
+
+/* ===== ちゅらの部屋 ===== */
+.room{border-radius:28px;height:330px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;box-shadow:0 5px 0 rgba(123,47,247,.18)}
+.room svg.pet{width:260px;height:260px;margin-bottom:6px;position:relative;z-index:2}
+.room .bubble{position:absolute;top:14px;left:14px;right:14px;background:#fff;border-radius:18px;padding:10px 14px;font-size:14px;line-height:1.5;z-index:3;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.room .bubble::after{content:"";position:absolute;bottom:-10px;left:50%;border:10px solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(-50%)}
+.room .onair{position:absolute;top:96px;right:18px;background:#FF2E93;color:#fff;font-size:12px;font-weight:900;letter-spacing:.1em;padding:4px 10px;border-radius:8px;box-shadow:0 0 18px #FF2E93;z-index:1}
+.room .stage{position:absolute;right:12px;bottom:12px;background:rgba(255,255,255,.85);border-radius:99px;padding:5px 12px;font-size:12px;z-index:3}
+.pet.bounce{animation:bounce .6s}
+@keyframes bounce{30%{transform:translateY(-26px) scale(1.04,.96)}60%{transform:translateY(0) scale(.96,1.04)}}
+.pet .breath{animation:breath 3s ease-in-out infinite;transform-origin:100px 170px}
+@keyframes breath{50%{transform:scale(1.025,.985)}}
+.petstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.petstats div{background:#fff;border-radius:16px;padding:10px 4px;text-align:center;font-size:11px;color:var(--sub);box-shadow:0 3px 0 var(--line)}
+.petstats b{display:block;font-size:20px;color:var(--ink)}
+.wtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.wtab{white-space:nowrap;border-radius:99px;padding:7px 12px;background:#F3ECFA;font-size:13px}
+.wtab.on{background:var(--vio);color:#fff}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wi{aspect-ratio:1;border-radius:16px;background:#FAF6FF;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;position:relative;padding:4px;text-align:center;line-height:1.2}
+.wi svg{width:56px;height:56px}
+.wi.on{background:var(--pink-l);outline:3px solid var(--pink)}
+.wi.lock{color:#C7B8D6}
+.wi.lock .q{font-size:26px;color:#D9CBE6}
+.wi .rar{position:absolute;top:4px;left:6px;font-size:10px}
+
+/* ===== 下のタブ ===== */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(123,47,247,.12);z-index:20;border-radius:22px 22px 0 0}
+nav.tabs button{background:none;flex:1;font-size:10.5px;color:var(--sub);padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:1px}
+nav.tabs button i{font-style:normal;font-size:23px;filter:grayscale(.9);opacity:.6;transition:transform .2s}
+nav.tabs button.on{color:var(--pink)}
+nav.tabs button.on i{filter:none;opacity:1;transform:translateY(-2px) scale(1.15)}
+nav.tabs .badge{position:absolute;margin-left:22px;margin-top:-2px;background:var(--pink);color:#fff;border-radius:99px;font-size:10px;padding:1px 6px}
+
+/* ===== シート・タイマー・演出 ===== */
+.overlay{position:fixed;inset:0;background:rgba(42,18,64,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;animation:up .25s cubic-bezier(.2,1.2,.4,1)}
+@keyframes up{from{transform:translateY(60%)}}
+.sheet h3{margin:0 0 12px;font-size:19px;font-weight:900}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border-radius:99px;padding:8px 12px;background:#F3ECFA;font-size:13px}
+.seg button.on{background:var(--vio);color:#fff}
+.chk{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:14px;border-bottom:2px dotted var(--line)}
+.chk .ck{width:26px;height:26px;flex:0 0 26px;border-radius:9px;border:3px solid #D9C8FF;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.chk.on .ck{background:var(--mint);border-color:var(--mint)}
+.timer{position:fixed;inset:0;z-index:50;background:var(--grad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.timer .tt{font-size:22px;font-weight:900;margin-bottom:4px}
+.timer .th{font-size:13.5px;opacity:.92;max-width:330px;line-height:1.6;margin-bottom:12px}
+.timer .clock{position:relative;width:250px;height:250px}
+.timer .clock svg{width:250px;height:250px;transform:rotate(-90deg)}
+.timer .clock .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px;font-weight:900;letter-spacing:.02em}
+.timer .tbtns{display:flex;gap:10px;margin-top:18px;width:100%;max-width:340px}
+.timer .tbtns .btn{flex:1}
+.timer .cheer{margin-top:10px;font-size:14px;min-height:22px}
+.timer .tpet{width:110px;height:110px;margin-top:6px}
+.cap-ov{position:fixed;inset:0;z-index:60;background:rgba(42,18,64,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px}
+.cap{width:150px;height:150px;border-radius:50%;background:linear-gradient(180deg,#FF2E93 50%,#fff 50%);box-shadow:0 0 0 6px #fff,0 0 50px rgba(255,225,77,.8);animation:shake .5s infinite;position:relative}
+.cap::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;border-radius:50%;background:#fff;border:6px solid var(--ink);transform:translate(-50%,-50%)}
+@keyframes shake{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.prize{background:#fff;color:var(--ink);border-radius:28px;padding:20px;width:100%;max-width:320px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.prize svg{width:160px;height:160px}
+.prize .rr{font-size:13px;font-weight:900}
+.prize .pn{font-size:22px;font-weight:900;margin:4px 0 12px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;z-index:70;animation:pop .3s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.xpf{position:fixed;z-index:65;font-weight:900;font-size:20px;color:var(--pink);text-shadow:0 2px 0 #fff,0 0 8px #fff;pointer-events:none;animation:xpf 1.1s forwards}
+@keyframes xpf{to{transform:translateY(-70px);opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:80}
+.big-cele{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.big-cele .bc{background:#fff;border-radius:30px;padding:18px 26px;text-align:center;box-shadow:0 10px 0 rgba(123,47,247,.25);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.big-cele .bc b{display:block;font-size:30px;background:var(--grad);-webkit-background-clip:text;color:transparent}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav class="tabs" id="tabs"></nav>
+<canvas id="fx"></canvas>
+<div id="layer"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   つかむ！ — アニメの役をつかむための目標管理
+   データはこのスマホの中（localStorage）にだけ保存されます
+   ========================================================= */
+const APP_VERSION = '1.3.0';
+const KEY = 'tsukamu-v1';
+
+/* ---------- 日付まわり（夜型なので朝4時に日付が切りかわる） ---------- */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date(Date.now() - 4 * 3600e3));
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const weekStart = s => { const d = parse(s); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return ymd(d); };
+const monthKey = s => s.slice(0, 7);
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
+const md = s => { const d = parse(s); return `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- 練習メニュー ---------- */
+const PRACTICE = {
+  warm:     { e: '🔥', t: 'ウォームアップ', m: 5, how: '腹式で「あえいうえおあお」を5行 → 早口ことばを2つ。体と口を起こすだけでOK。' },
+  gacha:    { e: '🎲', t: 'お題ガチャで演じ分け', m: 5, how: '下のガチャで出た「年齢×性格×感情」でセリフを言う。3回まわしたらクリア。' },
+  afureko:  { e: '🎬', t: '消音アフレコ', m: 10, how: '好きなアニメの1シーンを音を消して再生。口パクに合わせてセリフを当てる。長さ（尺）を合わせるのがコツ。' },
+  analysis: { e: '📝', t: '台本読解3行メモ', m: 5, how: 'そのシーンのキャラについて「何がしたい？」「相手とどんな関係？」「気持ちはどう変わる？」を1行ずつ。' },
+  kakeai:   { e: '🗣️', t: '掛け合い練習', m: 10, how: '相手役のセリフを先にスマホで録音して流し、間（ま）とリアクションを合わせて返す。' },
+  onetake:  { e: '🎙️', t: '一発録り→聞き返し', m: 5, how: '取り直しなしで1回だけ録って聞く。テープと同じ芝居をスタジオで出す力がつく。' },
+};
+const MODES = {
+  tiny: { e: '🐢', t: '5分だけ', items: ['warm'], note: 'しんどい日はこれだけで100点。' },
+  mini: { e: '🐇', t: 'ミニ15分', items: ['warm', 'gacha', 'onetake'] },
+  std:  { e: '🚀', t: '標準30分', items: ['warm', 'gacha', 'afureko', 'analysis', 'onetake'] },
+  full: { e: '🔥', t: 'がっつり60分', items: ['warm', 'gacha', 'afureko', 'analysis', 'kakeai', 'onetake'] },
+};
+// 曜日ごとのおすすめ（木曜午後はりあら、土日はベイブレードがあるので軽め）
+const DEFAULT_DAYMODES = { 0: 'mini', 1: 'std', 2: 'std', 3: 'std', 4: 'mini', 5: 'std', 6: 'mini' };
+const DAY_NOTE = { 4: '木曜の午後はりあら。午前のうちにサクッと！', 0: '週末はベイブレードの日。軽めでOK', 6: '週末はベイブレードの日。軽めでOK' };
+
+/* ---------- お題ガチャの中身（セリフはオリジナル） ---------- */
+const AGES = ['5歳の子ども', '小学生の男の子', '小学生の女の子', '中学生', '高校生', '大学生', '20代の社会人', '30代のお母さん', '50代の上司', 'おばあちゃん', '人間じゃない（マスコット）', '年齢不詳の魔女'];
+const PERS = ['元気いっぱい', 'クール', 'おどおど', '高飛車なお嬢様', '天然', '皮肉屋', '熱血', 'やさしいお姉さん', '腹黒', '無口', 'ギャル', '優等生'];
+const EMOS = ['うれしくてたまらない', '怒りをこらえて', '泣くのをがまんして', 'びっくりして', 'こわがって', 'からかうように', '照れながら', '決意をこめて', 'あきれて', 'ささやくように'];
+const LINES = ['ちょっと待って、それ本気で言ってるの？', 'ありがとう。……でも、もう大丈夫だから。', '今行く！ 絶対にその手を離さないで！', 'へぇ、あなたがそれを言うんだ。', 'ねえ、明日もここに来てくれる？', 'いいかげんにして！', 'ごめん、今のなし。もう一回言わせて。', '行ってきます。', '勝つのは、わたしたちだよ。', '……おかえり。', 'うそでしょ、こんなところで会うなんて。', 'それ、わたしのプリンなんだけど。', 'だいじょうぶ、ぜんぶ計算どおり。', 'まだ終わってない。ここからが本番！', 'もう、知らないっ。', 'ずっと、言えなかったことがあるの。', 'ふふっ、つかまえた。', '今日の空、ちょっとだけきれいだね。'];
+
+/* ---------- ゴールと計画（最初の設定。アプリ上で自由に直せる） ---------- */
+const PHASES = [
+  { id: 'p1', n: '引き出しを作る', e: '🧰', from: '2026-12-08', to: '2027-02-28',
+    ms: ['声の引き出しキャラを12人つくる', '消音アフレコを週3回できるようになる', 'マネージャーに1年の目標と「回してほしい役のタイプ」を伝える', '来たオーデは全部、締切の前日までに提出する'] },
+  { id: 'p2', n: '見せる', e: '📣', from: '2027-03-01', to: '2027-05-31',
+    ms: ['役のタイプ別の演じ分けサンプル（3〜5種）を作って事務所に渡す', '月1回「できるようになったこと」をマネージャーに報告する', '一発録りでテープと同じ芝居ができる'] },
+  { id: 'p3', n: '勝ちにいく', e: '⚔️', from: '2027-06-01', to: '2027-09-30',
+    ms: ['スタジオ審査に1回以上進む', 'ガヤ・モブなどでアニメの現場に1回入る', '振り返りで見つけた弱点トップ1をつぶす'] },
+  { id: 'p4', n: 'つかむ', e: '🌟', from: '2027-10-01', to: '2027-12-07',
+    ms: ['名前のある役をひとつつかむ', '現場でのつながりを次の仕事につなげる'] },
+];
+const SUGGEST_MONTH = {
+  p1: ['練習を週5日やる', '声の引き出しキャラを4人ふやす', 'マネージャーと話す時間をもらう', '来たオーデは準備チェックを全部うめて出す'],
+  p2: ['演じ分けサンプルを1種類完成させる', 'マネージャーに月1報告をする', '一発録り練習を毎週やる'],
+  p3: ['オーデの振り返りを全部書く', '弱点トップ1の特訓を週3回', '現場でお礼の連絡を忘れない'],
+  p4: ['オーデは全部ベストの状態で出す', '現場で名刺交換・あいさつ', '練習のペースを落とさない'],
+};
+const SUGGEST_WEEK = {
+  p1: ['今日のメニューを5日やる', 'お題ガチャを15回まわす', '声の引き出しキャラを1人つくる', '消音アフレコ用のシーンを3つ選ぶ'],
+  p2: ['サンプル用の芝居を1本録る', 'ガチャ15回', 'マネージャーへの報告メモを書く'],
+  p3: ['一発録りを3回', '前回のオーデの課題を1つ練習', '掛け合い練習を2回'],
+  p4: ['練習を5日', '台本読解3行メモを3回', '週の振り返りを書く'],
+};
+const PREP = ['作品・原作を調べた', 'キャラの目的・関係・気持ちの変化を書いた', 'ちがう芝居を3パターン用意した', '読み方・アクセントを確認した', '一発録りでも同じ芝居ができる'];
+const STATUS = { prep: '準備中', sent: '提出・結果待ち', studio: 'スタジオ審査へ', win: '合格！', lose: '今回は見送り' };
+const LINKTYPES = ['マネージャーに報告・相談', 'サンプル・資料を事務所に提出', '現場であいさつ・名刺交換', 'お礼・近況の連絡', 'その他'];
+
+/* ---------- チンチラの着せ替え ---------- */
+// slot: head / face / hand / neck / bg / fur　rar: 1ふつう 2レア 3スーパーレア
+const ITEMS = [
+  { id: 'ribbon', s: 'head', n: 'ピンクリボン', r: 1 }, { id: 'starpin', s: 'head', n: '星のヘアピン', r: 1 },
+  { id: 'headphones', s: 'head', n: 'スタジオヘッドホン', r: 2 }, { id: 'flower', s: 'head', n: '花かんむり', r: 2 },
+  { id: 'witch', s: 'head', n: '魔女のぼうし', r: 2 }, { id: 'crown', s: 'head', n: 'きらきら王冠', r: 3 },
+  { id: 'glasses', s: 'face', n: 'まるメガネ', r: 1 }, { id: 'sunglasses', s: 'face', n: 'サングラス', r: 2 }, { id: 'headset', s: 'face', n: 'インカム', r: 2 },
+  { id: 'mic', s: 'hand', n: 'マイク', r: 1 }, { id: 'script', s: 'hand', n: '台本', r: 1 }, { id: 'wand', s: 'hand', n: '魔法のステッキ', r: 3 },
+  { id: 'scarf', s: 'neck', n: 'マフラー', r: 1 }, { id: 'bowtie', s: 'neck', n: '蝶ネクタイ', r: 1 }, { id: 'medal', s: 'neck', n: '金メダル', r: 3 },
+  { id: 'studio', s: 'bg', n: 'アフレコスタジオ', r: 2 }, { id: 'stage', s: 'bg', n: 'ステージ', r: 2 }, { id: 'night', s: 'bg', n: '星空', r: 1 }, { id: 'sakura', s: 'bg', n: 'さくら', r: 1 }, { id: 'rainbow', s: 'bg', n: 'にじ', r: 3 },
+  // ここから v1.3 で追加（本人にはヒミツ）
+  { id: 'bunny', s: 'head', n: 'うさみみカチューシャ', r: 2 }, { id: 'beret', s: 'head', n: 'ベレー帽', r: 1 }, { id: 'cherry', s: 'head', n: 'さくらんぼピン', r: 1 }, { id: 'onsen', s: 'head', n: '温泉タオル', r: 2 },
+  { id: 'heartsun', s: 'face', n: 'ハートのサングラス', r: 2 }, { id: 'sticker', s: 'face', n: 'ほっぺシール', r: 1 },
+  { id: 'onigiri', s: 'hand', n: 'おにぎり', r: 1 }, { id: 'donut', s: 'hand', n: 'ドーナツ', r: 1 }, { id: 'strawberry', s: 'hand', n: 'いちご', r: 1 }, { id: 'soda', s: 'hand', n: 'クリームソーダ', r: 2 }, { id: 'icecream', s: 'hand', n: 'ソフトクリーム', r: 1 }, { id: 'balloon', s: 'hand', n: 'ハートの風船', r: 3 },
+  { id: 'bell', s: 'neck', n: 'すずの首輪', r: 1 }, { id: 'frill', s: 'neck', n: 'フリルのえり', r: 1 },
+  { id: 'socks', s: 'feet', n: 'しましまくつした', r: 1 }, { id: 'heartsocks', s: 'feet', n: 'ハートのくつした', r: 1 }, { id: 'boots', s: 'feet', n: 'きいろの長ぐつ', r: 2 }, { id: 'slippers', s: 'feet', n: 'うさぎスリッパ', r: 2 },
+  { id: 'angel', s: 'back', n: '天使のはね', r: 3 }, { id: 'cape', s: 'back', n: 'ヒーローマント', r: 2 }, { id: 'fairy', s: 'back', n: '妖精のはね', r: 3 },
+  { id: 'candy', s: 'bg', n: 'おかしの国', r: 2 }, { id: 'dots', s: 'bg', n: 'ポップドット', r: 1 },
+];
+const SLOTS = { head: 'あたま', face: 'かお', hand: 'もちもの', neck: 'くび', feet: 'あし', back: 'せなか', bg: 'はいけい' };
+const OLD_FUR = ['white', 'beige', 'velvet', 'pinkfur'];
+const RARE = { 1: ['ふつう', '#7B2FF7'], 2: ['レア', '#00A3D0'], 3: ['スーパーレア', '#FF2E93'] };
+const FURS = { grey: ['#BDB8C7', '#FBF5EC', '#958FA3', '#D9D5E0'], white: ['#F6F3F7', '#FFFFFF', '#CFC8D6', '#FFFFFF'], beige: ['#E3C29C', '#FFF6E8', '#B98F66', '#F0D9BD'], velvet: ['#6A6378', '#F6F1F4', '#433D4E', '#9A93A8'], pinkfur: ['#F5B9D2', '#FFF4F8', '#DE8DB1', '#FBD6E5'] };
+const BGS = {
+  none: 'linear-gradient(180deg,#FFE3F3,#E9DCFF)',
+  night: 'radial-gradient(circle at 20% 20%,#fff 1px,transparent 2px) 0 0/40px 40px,radial-gradient(circle at 70% 60%,#FFE14D 1.5px,transparent 2.5px) 0 0/60px 60px,linear-gradient(180deg,#2A1B6B,#7B2FF7)',
+  sakura: 'radial-gradient(circle at 30% 30%,#FF9BCB 4px,transparent 5px) 0 0/50px 50px,radial-gradient(circle at 70% 70%,#FFC4E1 3px,transparent 4px) 0 0/36px 36px,linear-gradient(180deg,#FFF0F7,#FFD6EC)',
+  studio: 'linear-gradient(180deg,#1E1536 0 62%,#3A2A5E 62% 100%)',
+  stage: 'radial-gradient(ellipse at 50% 0%,rgba(255,240,150,.9),transparent 60%),linear-gradient(90deg,#C4124F 0 12%,transparent 12% 88%,#C4124F 88%),linear-gradient(180deg,#3B0E2E,#7A1652)',
+  rainbow: 'linear-gradient(180deg,#FF5E9A,#FFB04D,#FFE14D,#5CE1A0,#4DC3FF,#9B6BFF)',
+  candy: 'radial-gradient(circle at 25% 25%,#fff 5px,transparent 6px) 0 0/44px 44px,repeating-linear-gradient(45deg,#FFC4E1 0 22px,#FFF3B0 22px 44px)',
+  dots: 'radial-gradient(circle,#FF2E93 6px,transparent 7px) 0 0/48px 48px,radial-gradient(circle,#00C8F0 5px,transparent 6px) 24px 24px/48px 48px,#FFF6C2',
+};
+const STAGES = [ // レベルで成長
+  { lv: 1, n: 'あかちゃん', sc: .7 }, { lv: 4, n: 'こども', sc: .84 }, { lv: 8, n: 'おとな', sc: 1 }, { lv: 15, n: 'スター', sc: 1 },
+];
+
+/* ---------- データ ---------- */
+function fresh() {
+  const t = today(), w = weekStart(t);
+  return {
+    v: 1, created: t,
+    goal: { text: 'アニメで名前のある役をつかむ', date: '2027-12-07' },
+    phases: Object.fromEntries(PHASES.map(p => [p.id, p.ms.map(x => ({ t: x, done: false }))])),
+    months: { [monthKey(t)]: SUGGEST_MONTH.p1.map(x => ({ t: x, done: false })) },
+    weeks: { [w]: SUGGEST_WEEK.p1.map(x => ({ t: x, done: false })) },
+    logs: {}, modeOverride: {}, dayModes: { ...DEFAULT_DAYMODES },
+    auditions: [], links: [], reviews: {}, chars: [],
+    pet: { name: 'ちゅら', owned: [], wear: {}, treats: 0, love: 0 },
+    capsules: 1, awards: { clear: {}, lvl: 1, aud: {}, rev: {}, back: {} },
+    settings: { sound: true, vibe: true }, lastOpen: t,
+  };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch (e) { S = fresh(); }
+S = Object.assign(fresh(), S);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const log = d => (S.logs[d] ||= { done: {}, gacha: 0, memo: '' });
+
+/* ---------- XP・レベル（記録から毎回計算するので二重取りなし） ---------- */
+function xpTotal() {
+  let x = 0;
+  for (const [d, l] of Object.entries(S.logs)) {
+    x += Object.values(l.done).filter(Boolean).length * 10;
+    x += Math.min(l.gacha || 0, 10) * 5;
+    if (S.awards.clear[d]) x += 20;
+  }
+  for (const a of S.auditions) x += ({ prep: 0, sent: 60, studio: 160, win: 460, lose: 60 }[a.status] || 0) + (a.good || a.next ? 20 : 0);
+  x += Object.keys(S.reviews).length * 40 + S.links.length * 20 + S.chars.length * 15;
+  for (const arr of Object.values(S.weeks)) x += arr.filter(g => g.done).length * 10;
+  for (const arr of Object.values(S.months)) x += arr.filter(g => g.done).length * 20;
+  for (const arr of Object.values(S.phases)) x += arr.filter(g => g.done).length * 50;
+  return x;
+}
+const lvOf = x => Math.floor(Math.sqrt(x / 40)) + 1;
+const xpFor = lv => 40 * (lv - 1) ** 2;
+const stageOf = lv => [...STAGES].reverse().find(s => lv >= s.lv);
+
+/* ---------- ふだん使う計算 ---------- */
+const curPhase = (d = today()) => PHASES.find(p => d <= p.to) || PHASES[PHASES.length - 1];
+const modeFor = d => S.modeOverride[d] || S.dayModes[parse(d).getDay()] || 'std';
+const itemsFor = d => MODES[modeFor(d)].items;
+const doneCount = d => { const l = S.logs[d]; return l ? itemsFor(d).filter(k => l.done[k]).length : 0; };
+const practiced = d => { const l = S.logs[d]; return !!l && (Object.values(l.done).some(Boolean) || l.gacha > 0); };
+const totalDays = () => Object.keys(S.logs).filter(practiced).length;
+const weekDays = w => [0, 1, 2, 3, 4, 5, 6].map(i => addDays(w, i));
+
+/* ---------- 効果音・バイブ・紙ふぶき ---------- */
+let actx = null;
+function sound(kind) {
+  if (!S.settings.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const N = { pop: [880, 1320], check: [659, 988, 1319], clear: [523, 659, 784, 1047, 1319, 1568], gacha: [440, 554, 659, 880], cap: [392, 523, 659, 784, 1047], timer: [784, 659, 784, 1047], feed: [1047, 1319] }[kind] || [880];
+    const gap = { clear: .08, cap: .1, timer: .18 }[kind] || .07;
+    N.forEach((f, i) => {
+      const t0 = actx.currentTime + i * gap, o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === 'gacha' ? 'square' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(kind === 'gacha' ? .06 : .18, t0 + .01);
+      g.gain.exponentialRampToValueAtTime(.001, t0 + .35);
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + .4);
+    });
+  } catch (e) {}
+}
+const buzz = p => { if (S.settings.vibe && navigator.vibrate) navigator.vibrate(p); };
+const fx = document.getElementById('fx'), fctx = fx.getContext('2d');
+let parts = [], raf = null;
+const COLORS = ['#FF2E93', '#FFE14D', '#00C8F0', '#7B2FF7', '#00D9A0', '#FF7A1A'];
+function sizeFx() { fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio; fctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+addEventListener('resize', sizeFx); sizeFx();
+function burst(x, y, n = 60, power = 1) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = (3 + Math.random() * 7) * power;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4 * power, g: .28, life: 0, max: 50 + Math.random() * 40, s: 6 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: pick(COLORS), star: Math.random() < .3 });
+  }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function rain(n = 140) {
+  for (let i = 0; i < n; i++) parts.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .6, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, g: .05, life: 0, max: 260, s: 7 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: pick(COLORS), star: Math.random() < .3 });
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function star(c, s) { c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .45 : s, a = i * Math.PI / 5 - Math.PI / 2; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); }
+function tick() {
+  fctx.clearRect(0, 0, innerWidth, innerHeight);
+  for (const p of parts) {
+    p.vx *= .985; p.vy += p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life++;
+    fctx.save(); fctx.globalAlpha = Math.max(0, 1 - p.life / p.max); fctx.translate(p.x, p.y); fctx.rotate(p.r); fctx.fillStyle = p.c;
+    if (p.star) star(fctx, p.s * .7); else fctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+    fctx.restore();
+  }
+  parts = parts.filter(p => p.life < p.max && p.y < innerHeight + 40);
+  raf = parts.length ? requestAnimationFrame(tick) : (fctx.clearRect(0, 0, innerWidth, innerHeight), null);
+}
+function xpFloat(el, n) {
+  const r = el?.getBoundingClientRect?.() || { left: innerWidth / 2, top: innerHeight / 2, width: 0 };
+  const d = document.createElement('div'); d.className = 'xpf'; d.textContent = `+${n} XP`;
+  d.style.left = (r.left + r.width / 2 - 30) + 'px'; d.style.top = r.top + 'px';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1100);
+}
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+function bigCele(title, sub) {
+  const d = document.createElement('div'); d.className = 'big-cele';
+  d.innerHTML = `<div class="bc"><b>${esc(title)}</b><div style="margin-top:6px">${esc(sub || '')}</div></div>`;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1900);
+}
+
+/* ---------- チンチラ（SVG） ---------- */
+function petSVG(opt = {}) {
+  const lv = opt.lv ?? lvOf(xpTotal());
+  const st = stageOf(lv), w = opt.wear ?? S.pet.wear;
+  const fk = 'grey';
+  const [fur, belly, dk, lt] = FURS[fk];
+  const sc = st.sc, mood = opt.mood || 'happy';
+  const L = '#4B3A46', O = `stroke="${L}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
+  const eye = x => `<ellipse cx="${x}" cy="96" rx="8.6" ry="9.2" fill="#33242D"/><circle cx="${x + 2.6}" cy="92.4" r="3.2" fill="#fff"/><circle cx="${x - 3}" cy="99.5" r="1.4" fill="#fff" opacity=".85"/>`;
+  const eyes = mood === 'wink'
+    ? `<path d="M68 97 q9 -7 18 0" ${O} fill="none"/>${eye(123)}`
+    : mood === 'sleep'
+    ? `<path d="M68 96 q9 6 18 0 M114 96 q9 6 18 0" ${O} fill="none"/>`
+    : eye(77) + eye(123);
+  const acc = s => ACC[w[s]] || '';
+  const aura = st.n === 'スター' ? `<circle cx="100" cy="110" r="92" fill="url(#aura)"/><path d="M30 40 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z M170 60 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z M160 150 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#FFE14D"/>` : '';
+  return `<svg viewBox="0 0 200 200" class="${opt.cls || ''}" xmlns="http://www.w3.org/2000/svg">
+  <defs><radialGradient id="aura"><stop offset="0" stop-color="#FFE14D" stop-opacity=".55"/><stop offset="1" stop-color="#FFE14D" stop-opacity="0"/></radialGradient>
+   <filter id="hand" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>
+  ${aura}
+  <g transform="translate(${100 - 100 * sc} ${200 - 200 * sc}) scale(${sc})">
+   <g class="breath"><g filter="url(#hand)">
+    <ellipse cx="100" cy="190" rx="54" ry="6" fill="rgba(42,18,64,.12)"/>
+    ${(ACCB[w.back] || '')}
+    <!-- しっぽ -->
+    <path d="M140 170 q12 6 24 -1 q14 -3 18 -14 q11 -7 10 -20 q8 -11 1 -23 q1 -13 -10 -19 q-5 -10 -18 -7 q-9 5 -2 11 q11 8 9 23 q1 15 -9 23 q-7 10 -24 12z" fill="${dk}" ${O}/>
+    <path d="M154 160 q18 -6 24 -26 M162 146 q12 -10 12 -30 M172 98 q6 6 6 14" stroke="${lt}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>
+    <!-- 耳 -->
+    <ellipse cx="62" cy="50" rx="24" ry="27" fill="${fur}" ${O} transform="rotate(-16 62 50)"/>
+    <ellipse cx="64" cy="53" rx="15" ry="18" fill="#F6B2AC" transform="rotate(-16 64 53)"/>
+    <path d="M60 46 q4 8 3 16" stroke="#E58C88" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="138" cy="50" rx="24" ry="27" fill="${fur}" ${O} transform="rotate(16 138 50)"/>
+    <ellipse cx="136" cy="53" rx="15" ry="18" fill="#F6B2AC" transform="rotate(16 136 53)"/>
+    <path d="M140 46 q-4 8 -3 16" stroke="#E58C88" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- おもちボディ -->
+    <path d="M100 58 C138 58 158 84 157 114 C156 130 153 140 158 157 C163 177 139 188 100 188 C61 188 37 177 42 157 C47 140 44 130 43 114 C42 84 62 58 100 58Z" fill="${fur}" ${O}/>
+    <path d="M45 106 l-9 4 7 4 -7 6 8 2 M155 106 l9 4 -7 4 7 6 -8 2" fill="${fur}" ${O} stroke-width="2.6"/>
+    <path d="M92 60 l3 -8 4 6 3 -8 3 8 4 -6 1 8" fill="${fur}" ${O} stroke-width="2.6"/>
+    <path d="M100 124 C122 124 134 140 133 158 C132 176 118 186 100 186 C82 186 68 176 67 158 C66 140 78 124 100 124Z" fill="${belly}" stroke="${L}" stroke-width="2" stroke-opacity=".35"/>
+    <path d="M54 146 q4 4 1 9 M58 162 q4 4 1 9 M146 146 q-4 4 -1 9 M142 162 q-4 4 -1 9 M90 166 q4 3 8 0 M102 176 q4 3 8 0" stroke="${L}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".35"/>
+    <!-- 顔 -->
+    ${eyes}
+    <ellipse cx="68" cy="110" rx="9" ry="5.5" fill="#FF9EBB" opacity=".6"/><ellipse cx="132" cy="110" rx="9" ry="5.5" fill="#FF9EBB" opacity=".6"/>
+    <path d="M63 112 l3 -5 M68 112 l3 -5 M73 112 l3 -5 M127 112 l3 -5 M132 112 l3 -5 M137 112 l3 -5" stroke="#F06C95" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M96 104 q4 -2.5 8 0 q-1.5 4 -4 4.5 q-2.5 -.5 -4 -4.5z" fill="#F38CA0" stroke="${L}" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M100 108.5 v2.5 M100 111 q-3 4 -6.5 1 M100 111 q3 4 6.5 1" stroke="${L}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M60 103 l-17 -4 M60 108 l-17 1 M140 103 l17 -4 M140 108 l17 1" stroke="${L}" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>
+    ${acc('neck') ? `<g transform="translate(0 ${({ bowtie: -6, bell: -6, frill: -4 })[w.neck] ?? 7})">${acc('neck')}</g>` : ''}
+    <!-- おてて・あし -->
+    <ellipse cx="87" cy="140" rx="9.5" ry="8" fill="${fur}" ${O} stroke-width="2.6" transform="rotate(-18 87 140)"/>
+    <ellipse cx="113" cy="140" rx="9.5" ry="8" fill="${fur}" ${O} stroke-width="2.6" transform="rotate(18 113 140)"/>
+    <ellipse cx="89" cy="144" rx="5.5" ry="3.6" fill="#F6B2AC" transform="rotate(-18 89 144)"/><ellipse cx="111" cy="144" rx="5.5" ry="3.6" fill="#F6B2AC" transform="rotate(18 111 144)"/>
+    <path d="M85 146 l1 2.5 M89 147 l.5 2.5 M115 146 l-1 2.5 M111 147 l-.5 2.5" stroke="${L}" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+    <ellipse cx="80" cy="186" rx="13" ry="6.5" fill="#F4B5AF" ${O} stroke-width="2.6"/><ellipse cx="120" cy="186" rx="13" ry="6.5" fill="#F4B5AF" ${O} stroke-width="2.6"/>
+    <path d="M76 185 v-3 M81 186 v-3 M115 186 v-3 M120 185 v-3" stroke="${L}" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>
+    ${acc('feet')}
+    ${acc('face')}${acc('head')}${acc('hand')}
+   </g></g>
+  </g></svg>`;
+}
+const AO = 'stroke="#4B3A46" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+const heart = (x, y, k = 1) => `M${x} ${y + 10 * k} C${x - 16 * k} ${y} ${x - 14 * k} ${y - 12 * k} ${x - 6 * k} ${y - 11 * k} C${x - 2 * k} ${y - 11 * k} ${x} ${y - 8 * k} ${x} ${y - 6 * k} C${x} ${y - 8 * k} ${x + 2 * k} ${y - 11 * k} ${x + 6 * k} ${y - 11 * k} C${x + 14 * k} ${y - 12 * k} ${x + 16 * k} ${y} ${x} ${y + 10 * k}Z`;
+// 食べ物を持つときは、おててを上に重ねて「持ってる」ように見せる
+const PAWS = `<ellipse cx="87" cy="140" rx="9.5" ry="8" fill="#BDB8C7" ${AO} transform="rotate(-18 87 140)"/><ellipse cx="113" cy="140" rx="9.5" ry="8" fill="#BDB8C7" ${AO} transform="rotate(18 113 140)"/><ellipse cx="89" cy="144" rx="5.5" ry="3.6" fill="#F6B2AC" transform="rotate(-18 89 144)"/><ellipse cx="111" cy="144" rx="5.5" ry="3.6" fill="#F6B2AC" transform="rotate(18 111 144)"/>`;
+const PAWS2 = `<ellipse cx="79" cy="152" rx="9.5" ry="8" fill="#BDB8C7" ${AO} transform="rotate(-35 79 152)"/><ellipse cx="121" cy="152" rx="9.5" ry="8" fill="#BDB8C7" ${AO} transform="rotate(35 121 152)"/><ellipse cx="82" cy="155" rx="5" ry="3.4" fill="#F6B2AC" transform="rotate(-35 82 155)"/><ellipse cx="118" cy="155" rx="5" ry="3.4" fill="#F6B2AC" transform="rotate(35 118 155)"/>`;
+const FOOD = (svg, k = 1.45, cy = 148) => `<g transform="translate(100 ${cy + 4}) scale(${k}) translate(-100 -${cy})">${svg}</g>${PAWS2}`;
+const sock = (cx, fill, deco) => `<path d="M${cx - 12} 188 q-1 -10 2 -17 h20 q3 7 2 17 q-1 6 -12 6 q-11 0 -12 -6z" fill="${fill}" ${AO}/>${deco(cx)}<rect x="${cx - 11}" y="168" width="22" height="6" rx="3" fill="${fill}" ${AO} stroke-width="2"/>`;
+const wing = (d, fill, op) => `<path d="${d}" fill="${fill}" opacity="${op}" ${AO}/><path d="${d}" fill="${fill}" opacity="${op}" ${AO} transform="translate(200 0) scale(-1 1)"/>`;
+const ACCB = { // せなか（からだの後ろに描く）
+  angel: wing('M64 108 C42 68 10 56 5 76 C1 88 13 94 19 96 C3 102 5 118 21 118 C9 128 19 142 36 135 C46 132 56 126 64 120z', '#fff', 1) + `<path d="M18 96 q16 4 30 -2 M22 118 q14 0 26 -6 M178 96 q-16 4 -30 -2 M178 118 q-14 0 -26 -6" stroke="#C9C2D3" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+  cape: `<path d="M60 116 Q100 130 140 116 L164 188 Q100 198 36 188Z" fill="#E8384F" ${AO}/><path d="M70 130 L54 184 M130 130 L146 184" stroke="#B8213A" stroke-width="2" opacity=".6"/>`,
+  fairy: wing('M62 102 C36 46 2 52 6 80 C8 98 30 106 60 110z', '#9BE7FF', .85) + wing('M62 114 C38 112 12 126 22 144 C32 156 54 140 64 122z', '#E7C8FF', .9) + `<circle cx="22" cy="74" r="3" fill="#fff"/><circle cx="178" cy="74" r="3" fill="#fff"/>`,
+};
+const ACC = {
+  bunny: `<g ${AO}><path d="M84 66 C70 40 72 6 84 4 C96 4 96 40 92 64z" fill="#fff"/><path d="M116 66 C130 40 128 6 116 4 C104 4 104 40 108 64z" fill="#fff"/></g><path d="M85 56 C80 38 80 16 84 13 C88 14 89 38 89 56z M115 56 C120 38 120 16 116 13 C112 14 111 38 111 56z" fill="#FFB3CC"/><path d="M68 70 Q100 52 132 70" stroke="#FF2E93" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+  beret: `<g transform="rotate(-12 104 58)"><ellipse cx="104" cy="60" rx="36" ry="13" fill="#E8384F" ${AO}/><path d="M80 62 q24 6 48 0" stroke="#B8213A" stroke-width="2" fill="none" opacity=".6"/><path d="M104 47 v-6" stroke="#4B3A46" stroke-width="3.5" stroke-linecap="round"/></g>`,
+  cherry: `<path d="M136 20 q-4 12 -3 26 M136 20 q10 8 11 22" stroke="#3E8E41" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M136 20 q-7 -5 -12 1 q7 3 12 -1z" fill="#5BC15F" ${AO} stroke-width="1.6"/><circle cx="133" cy="48" r="7.5" fill="#FF3B5C" ${AO}/><circle cx="148" cy="45" r="7.5" fill="#FF3B5C" ${AO}/><circle cx="131" cy="45.5" r="2.2" fill="#fff"/><circle cx="146" cy="42.5" r="2.2" fill="#fff"/>`,
+  onsen: `<path d="M88 38 q-4 -5 0 -10 q4 -5 0 -10 M100 36 q-4 -5 0 -10 q4 -5 0 -10 M112 38 q-4 -5 0 -10 q4 -5 0 -10" stroke="#FF6FA8" stroke-width="2.8" fill="none" stroke-linecap="round"/><g transform="rotate(-6 100 54)"><rect x="74" y="45" width="52" height="17" rx="7" fill="#fff" ${AO}/><path d="M78 51 h44 M78 56 h44" stroke="#FF8FBF" stroke-width="2.4"/></g>`,
+  heartsun: `<path d="${heart(77, 96, 1.25)}" fill="#FF2E93" opacity=".92" ${AO}/><path d="${heart(123, 96, 1.25)}" fill="#FF2E93" opacity=".92" ${AO}/><path d="M93 92 q7 -4 14 0" stroke="#4B3A46" stroke-width="2.6" fill="none"/><path d="M66 90 q3 -4 7 -4 M112 90 q3 -4 7 -4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>`,
+  sticker: `<path d="M64 104 l2.6 5.4 6 .8 -4.4 4.2 1 6 -5.2 -2.8 -5.2 2.8 1 -6 -4.4 -4.2 6 -.8z" fill="#FFE14D" ${AO} stroke-width="1.8"/><path d="${heart(136, 113, .55)}" fill="#FF5CA8" ${AO} stroke-width="1.8"/>`,
+  onigiri: FOOD(`<path d="M100 124 q19 20 19 31 q0 9 -19 9 q-19 0 -19 -9 q0 -11 19 -31z" fill="#fff" ${AO}/><path d="M88 152 h24 v10 q-12 3 -24 0z" fill="#2E3A33"/><circle cx="100" cy="143" r="3.6" fill="#F2789A"/>`, 1.45),
+  donut: FOOD(`<circle cx="100" cy="150" r="16" fill="#F2C384" ${AO}/><path d="M86 148 q2 -12 14 -13 q12 1 15 11 q-3 6 -6 3 q-4 5 -8 1 q-5 4 -8 0 q-4 3 -7 -2z" fill="#FF8FC2"/><circle cx="100" cy="150" r="5" fill="#FBF5EC" ${AO}/><path d="M92 141 l3 1 M104 140 l2 2 M109 146 l-2 2 M90 149 l1 3" stroke="#FFE14D" stroke-width="2.2" stroke-linecap="round"/>`, 1.5),
+  strawberry: FOOD(`<path d="M100 168 q-19 -10 -16 -25 q3 -9 16 -7 q13 -2 16 7 q3 15 -16 25z" fill="#FF3B5C" ${AO}/><path d="M89 137 l5 4 6 -6 6 6 5 -4 -3 7 h-16z" fill="#4CC25A" ${AO} stroke-width="1.8"/><g fill="#FFE9A8"><circle cx="94" cy="147" r="1.5"/><circle cx="104" cy="149" r="1.5"/><circle cx="98" cy="156" r="1.5"/><circle cx="108" cy="156" r="1.5"/><circle cx="92" cy="155" r="1.5"/></g>`, 1.45),
+  soda: FOOD(`<path d="M102 124 v-16 l10 -10" stroke="#FF2E93" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M87 128 h26 l-3 36 h-20z" fill="#7BE3B6" ${AO}/><circle cx="95" cy="150" r="2" fill="#fff"/><circle cx="104" cy="156" r="1.6" fill="#fff"/><circle cx="100" cy="142" r="1.4" fill="#fff"/><circle cx="100" cy="126" r="11" fill="#FFF8EA" ${AO}/><circle cx="107" cy="115" r="4.6" fill="#FF3B5C" ${AO} stroke-width="1.8"/>`, 1.2),
+  icecream: FOOD(`<path d="M90 142 l10 26 l10 -26z" fill="#F2C384" ${AO}/><path d="M94 148 l10 8 M96 156 l8 -6" stroke="#C9894D" stroke-width="1.4"/><path d="M86 143 q0 -11 14 -11 q14 0 14 11z" fill="#FFB3D1" ${AO}/><path d="M91 133 q0 -9 9 -9 q9 0 9 9z" fill="#FFB3D1" ${AO}/><path d="M96 124 q4 -8 8 0z" fill="#FFB3D1" ${AO}/>`, 1.4),
+  balloon: `<path d="M113 142 C126 120 150 108 158 76" stroke="#4B3A46" stroke-width="1.8" fill="none"/><path d="${heart(158, 54, 1.9)}" fill="#FF3D8B" ${AO}/><path d="M144 42 q3 -7 10 -7" stroke="#fff" stroke-width="3.4" stroke-linecap="round" fill="none" opacity=".85"/><path d="M155 74 l3 4 3 -4z" fill="#FF3D8B" ${AO} stroke-width="1.6"/>`,
+  bell: `<path d="M66 126 q34 12 68 0" stroke="#FF3B5C" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="100" cy="136" r="7.5" fill="#FFD21F" ${AO}/><path d="M95 138 h10 M100 138 v4" stroke="#4B3A46" stroke-width="1.6"/>`,
+  frill: `<path d="M64 124 q6 9 12 2 q6 9 12 2 q6 9 12 2 q6 9 12 2 q6 9 12 2 q6 9 12 2 l0 -5 q-36 9 -72 0z" fill="#fff" ${AO} stroke-width="2"/>`,
+  socks: [80, 120].map(x => sock(x, '#fff', c => `<path d="M${c - 12} 178 h24 M${c - 12} 184 h24" stroke="#FF5CA8" stroke-width="3"/>`)).join(''),
+  heartsocks: [80, 120].map(x => sock(x, '#FFE97A', c => `<path d="${heart(c, 182, .42)}" fill="#FF3D8B"/>`)).join(''),
+  boots: [80, 120].map(x => `<path d="M${x - 13} 190 v-25 q0 -4 4 -4 h18 q4 0 4 4 v25 q0 4 -4 4 h-18 q-4 0 -4 -4z" fill="#FFD21F" ${AO}/><path d="M${x - 13} 168 h26" stroke="#4B3A46" stroke-width="2"/><circle cx="${x + 5}" cy="178" r="2" fill="#fff"/>`).join(''),
+  slippers: [80, 120].map(x => `<ellipse cx="${x - 5}" cy="176" rx="3.5" ry="7" fill="#FFB3D1" ${AO} stroke-width="2"/><ellipse cx="${x + 5}" cy="176" rx="3.5" ry="7" fill="#FFB3D1" ${AO} stroke-width="2"/><ellipse cx="${x}" cy="187" rx="16" ry="9" fill="#FFB3D1" ${AO}/><circle cx="${x - 4}" cy="185" r="1.5" fill="#4B3A46"/><circle cx="${x + 4}" cy="185" r="1.5" fill="#4B3A46"/>`).join(''),
+  ribbon: `<g transform="translate(52 24) rotate(-15)"><path d="M0 10 L-16 0 L-16 20Z M0 10 L16 0 L16 20Z" fill="#FF2E93"/><circle cx="0" cy="10" r="5" fill="#FF7DBE"/></g>`,
+  starpin: `<path d="M146 30 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1z" fill="#FFE14D" stroke="#E8BE00" stroke-width="1.5"/>`,
+  headphones: `<path d="M48 98 q0 -62 52 -62 q52 0 52 62" stroke="#2A1240" stroke-width="8" fill="none"/><rect x="38" y="84" width="20" height="34" rx="8" fill="#FF2E93"/><rect x="142" y="84" width="20" height="34" rx="8" fill="#FF2E93"/>`,
+  flower: `<g>${[60, 78, 96, 114, 132].map((x, i) => `<circle cx="${x + 4}" cy="${56 - Math.sin(i / 4 * Math.PI) * 8}" r="8" fill="${['#FF7DBE', '#FFE14D', '#00C8F0', '#FF7DBE', '#B88BFF'][i]}"/><circle cx="${x + 4}" cy="${56 - Math.sin(i / 4 * Math.PI) * 8}" r="3" fill="#fff"/>`).join('')}</g>`,
+  witch: `<path d="M58 60 q42 -14 84 0 l-8 6 q-34 -10 -68 0z" fill="#3D1E75"/><path d="M70 58 L104 2 L122 30 L130 58z" fill="#5A2BA8"/><rect x="72" y="50" width="56" height="8" fill="#FFE14D"/>`,
+  crown: `<path d="M70 54 L74 26 L88 42 L100 20 L112 42 L126 26 L130 54z" fill="#FFD21F" stroke="#E0A800" stroke-width="2"/><circle cx="100" cy="40" r="4" fill="#FF2E93"/><circle cx="84" cy="46" r="3" fill="#00C8F0"/><circle cx="116" cy="46" r="3" fill="#00C8F0"/>`,
+  glasses: `<circle cx="77" cy="95" r="15" fill="rgba(255,255,255,.25)" stroke="#FF2E93" stroke-width="4"/><circle cx="123" cy="95" r="15" fill="rgba(255,255,255,.25)" stroke="#FF2E93" stroke-width="4"/><path d="M92 95 q8 -4 16 0" stroke="#FF2E93" stroke-width="4" fill="none"/>`,
+  sunglasses: `<path d="M60 86 h34 q0 20 -17 20 q-17 0 -17 -20z M106 86 h34 q0 20 -17 20 q-17 0 -17 -20z" fill="#2A1240"/><path d="M94 90 h12" stroke="#2A1240" stroke-width="4"/><path d="M66 90 l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>`,
+  headset: `<path d="M48 100 q-2 -60 52 -62 q54 2 52 62" stroke="#2A1240" stroke-width="5" fill="none"/><path d="M50 104 q4 18 36 12" stroke="#2A1240" stroke-width="4" fill="none"/><circle cx="88" cy="116" r="5" fill="#FF2E93"/>`,
+  mic: `<rect x="134" y="132" width="9" height="40" rx="4" fill="#2A1240" transform="rotate(20 138 150)"/><circle cx="146" cy="128" r="13" fill="#B9B9C8" stroke="#2A1240" stroke-width="3"/><path d="M137 124 h18 M136 130 h20" stroke="#2A1240" stroke-width="1.5" opacity=".5"/>`,
+  script: `<g transform="rotate(-8 100 156)"><rect x="76" y="140" width="48" height="34" rx="4" fill="#fff" stroke="#7B2FF7" stroke-width="3"/><path d="M100 140 v34" stroke="#7B2FF7" stroke-width="2"/><path d="M82 150 h12 M82 157 h12 M106 150 h12 M106 157 h12" stroke="#C9B3FF" stroke-width="2.5"/><rect x="82" y="143" width="10" height="4" fill="#FF2E93"/></g>`,
+  wand: `<rect x="142" y="124" width="6" height="50" rx="3" fill="#FF7DBE" transform="rotate(25 145 150)"/><path d="M158 110 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1z" fill="#FFE14D"/>`,
+  scarf: `<path d="M56 124 q44 22 88 0 l2 14 q-46 20 -92 0z" fill="#FF2E93"/><path d="M120 134 l6 28 l12 -4 l-6 -26z" fill="#E0157A"/>`,
+  bowtie: `<path d="M100 132 L82 122 L82 142Z M100 132 L118 122 L118 142Z" fill="#7B2FF7"/><circle cx="100" cy="132" r="5" fill="#B88BFF"/>`,
+  medal: `<path d="M88 118 l12 22 l12 -22" stroke="#FF2E93" stroke-width="6" fill="none"/><circle cx="100" cy="146" r="12" fill="#FFD21F" stroke="#E0A800" stroke-width="2.5"/><text x="100" y="151" font-size="13" text-anchor="middle" fill="#9A6A00" font-weight="900">1</text>`,
+};
+const VB = { bunny: '62 0 76 74', balloon: '100 24 96 124', onigiri: '66 112 68 68', donut: '66 112 68 68', strawberry: '66 112 68 68', soda: '66 96 68 84', icecream: '66 112 68 68', ribbon: '30 8 44 36', starpin: '130 24 34 36', medal: '80 112 40 44', mic: '120 100 60 80', script: '70 132 60 50', wand: '120 100 60 80', cherry: '118 14 40 44', onsen: '70 12 60 54', sticker: '52 96 96 26' };
+function itemIcon(it) {
+  if (it.s === 'bg') return `<div style="width:56px;height:56px;border-radius:14px;background:${BGS[it.id]}"></div>`;
+  if (it.s === 'back') return `<svg viewBox="0 40 200 160">${ACCB[it.id]}</svg>`;
+  const vb = VB[it.id] || { head: '40 0 120 80', face: '55 74 90 46', hand: '76 116 48 54', neck: '56 112 88 40', feet: '58 158 84 40' }[it.s];
+  return `<svg viewBox="${vb}">${ACC[it.id]}</svg>`;
+}
+
+/* ---------- チンチラのせりふ ---------- */
+function petLine() {
+  const t = today(), n = doneCount(t), all = itemsFor(t).length, nm = S.pet.name;
+  const gap = S._gap || 0;
+  if (gap >= 2) return `おかえり！ 来てくれただけで100点だよ。今日は🐢5分だけでもいいからね`;
+  if (n >= all) return pick([`今日のぶんクリア！ ${nm}、鼻が高いよ〜`, `すごい！ 今日のあなた、主役の顔してる`, `クリアおめでとう！ おやつで乾杯しよ`]);
+  if (n > 0) return pick([`あと${all - n}こ！ いい流れ来てる〜`, `その調子！ 次の1こ、いっしょにいこ`, `いま止まったらもったいないよ〜`]);
+  const h = new Date().getHours();
+  return pick([h < 11 ? 'おはよ！ まずはウォームアップ5分だけやってみよ？' : 'ねぇねぇ、今日はまだ一緒に練習してないよ？', 'ガチャまわしてみる？ 何が出るかな〜', '1こだけやろ。1こやったら、たぶんもう1こやりたくなるよ']);
+}
+
+/* ---------- 画面 ---------- */
+let TAB = 'today', GACHA = null, WTAB = 'head', AUD_FILTER = 'all';
+const app = document.getElementById('app'), tabs = document.getElementById('tabs'), layer = document.getElementById('layer');
+
+function header() {
+  const x = xpTotal(), lv = lvOf(x), a = xpFor(lv), b = xpFor(lv + 1);
+  const st = stageOf(lv);
+  return `<div class="top">
+    <div class="pet-mini" data-a="tab" data-v="pet">${petSVG({ lv })}</div>
+    <div class="lv"><b>Lv.${lv} ${esc(S.pet.name)}</b><small>${st.n}・あと${b - x}XP</small>
+      <div class="xpbar"><i style="width:${Math.round((x - a) / (b - a) * 100)}%"></i></div></div>
+    <button class="capsule-pill" data-a="tab" data-v="pet">💊×${S.capsules}</button>
+  </div>`;
+}
+
+function viewToday() {
+  const t = today(), l = log(t), mode = modeFor(t), items = itemsFor(t);
+  const next = items.find(k => !l.done[k]);
+  const left = diffDays(t, S.goal.date), n = doneCount(t), w = weekStart(t);
+  const wdays = weekDays(w), wcount = wdays.filter(practiced).length;
+  const dow = parse(t).getDay();
+  const soon = S.auditions.filter(a => a.status === 'prep' && a.deadline && diffDays(t, a.deadline) <= 7).sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const wg = S.weeks[w] || [];
+  const r = 22, C = 2 * Math.PI * r, pct = n / items.length;
+  return `${header()}
+  <div class="count">
+    <div class="pill">ゴールまで<b>${Math.max(0, left)}</b>日</div>
+    <div class="pill alt">今週<b>${wcount}</b>/5日・通算<b>${totalDays()}</b>日</div>
+  </div>
+  ${soon.map(a => `<div class="card" style="background:var(--pink);color:#fff;padding:12px 14px" data-a="aud-edit" data-v="${a.id}">🎬 <b>${esc(a.title || 'オーデ')}</b> の締切 ${md(a.deadline)}（あと${diffDays(t, a.deadline)}日）・準備 ${a.checks.filter(Boolean).length}/${PREP.length}</div>`).join('')}
+  ${dow === 0 && !S.reviews[w] ? `<div class="card" style="background:var(--lemon);padding:12px 14px" data-a="tab" data-v="log">📒 今日は日曜！ 1分で週のふりかえり → カプセルがもらえるよ</div>` : ''}
+
+  ${next ? `<div class="card hero">
+    <div class="lbl">いまやる1つ　${n}/${items.length}</div>
+    <div class="ttl">${PRACTICE[next].e} ${PRACTICE[next].t}<span class="min">${PRACTICE[next].m}分</span></div>
+    <div class="how">${PRACTICE[next].how}</div>
+    <div class="row"><button class="btn start" data-a="timer" data-v="${next}">▶ タイマーでスタート</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn done" data-a="check" data-v="${next}">✓ もうやった！</button></div>
+  </div>` : `<div class="card hero clear">
+    <div class="lbl">TODAY CLEAR</div>
+    <div class="ttl">🎉 今日のぶんクリア！</div>
+    <div class="how">余裕があればガチャをもう少し。なければ今日はここで終わってOK。</div>
+    <button class="btn start" data-a="tab" data-v="pet">💊 ${esc(S.pet.name)}の部屋でカプセルを開ける</button>
+  </div>`}
+
+  <div class="card">
+    <div class="h">今日のモード<span class="tag">${['日', '月', '火', '水', '木', '金', '土'][dow]}曜のおすすめ：${MODES[S.dayModes[dow]].t}</span></div>
+    <div class="modes">${Object.entries(MODES).map(([k, m]) => `<button class="mode ${k === mode ? 'on' : ''}" data-a="mode" data-v="${k}"><i>${m.e}</i>${m.t}</button>`).join('')}</div>
+    ${DAY_NOTE[dow] ? `<p class="help">💡 ${DAY_NOTE[dow]}</p>` : ''}${MODES[mode].note ? `<p class="help">🐢 ${MODES[mode].note}</p>` : ''}
+    <div class="items">${items.map(k => `<div class="it ${l.done[k] ? 'done' : ''}">
+        <button class="ck" data-a="check" data-v="${k}">${l.done[k] ? '✓' : ''}</button>
+        <div class="tx" data-a="check" data-v="${k}">${PRACTICE[k].e} ${PRACTICE[k].t}<small>${PRACTICE[k].m}分${k === 'gacha' ? `・いま${l.gacha}回` : ''}</small></div>
+        ${l.done[k] ? '' : `<button class="play" data-a="timer" data-v="${k}">▶</button>`}
+      </div>`).join('')}</div>
+  </div>
+
+  <div class="card">
+    <div class="h">🎲 お題ガチャ<span class="tag">演じ分け</span><span class="r" style="font-size:13px;color:var(--sub)">今日 ${l.gacha}回</span></div>
+    <button class="gacha-btn" data-a="gacha">ガチャをまわす！</button>
+    ${GACHA ? `<div class="odai">
+      <div class="chips"><span class="chip c-age">👤 ${GACHA.age}</span><span class="chip c-per">💫 ${GACHA.per}</span><span class="chip c-emo">💓 ${GACHA.emo}</span></div>
+      <div class="line">「${GACHA.line}」</div>
+      <div class="row"><button class="btn mint" data-a="gacha-done">✓ 言えた！</button><button class="btn ghost sm" data-a="gacha-save" style="flex:0 0 auto">📒 キャラ帳へ</button></div>
+    </div>` : `<p class="help">年齢・性格・感情がランダムに出るよ。オーデで「年齢を変えて」「性格を変えて」と言われても対応できる幅を作る練習。</p>`}
+  </div>
+
+  <div class="card">
+    <div class="h">今週のスタンプ<span class="r" style="font-size:12px;color:var(--sub)">目標 5日（休んでもリセットなし）</span></div>
+    <div class="stamps">${wdays.map(d => `<div class="stamp ${practiced(d) ? 'on' : ''} ${d === t ? 'today' : ''}"><i>${practiced(d) ? '⭐' : ''}</i>${WD[parse(d).getDay()]}</div>`).join('')}</div>
+  </div>
+
+  <div class="card">
+    <div class="h">🎯 今週の目標<span class="r"><button class="btn ghost sm" data-a="tab" data-v="goal">ゴールを見る</button></span></div>
+    ${goalList('weeks', w, wg)}
+  </div>
+
+  <div class="card">
+    <div class="h">💭 今日の気づき<span class="tag">1行でOK</span></div>
+    <div class="add"><input id="memo" placeholder="例：怒りの芝居、息を先に吸うとリアルになる" value="${esc(l.memo)}"><button class="btn sm yel" data-a="memo">保存</button></div>
+  </div>`;
+}
+
+function goalList(kind, key, arr, sug) {
+  return `<div class="goals">${arr.map((g, i) => `<div class="g ${g.done ? 'done' : ''}">
+      <button class="ck" data-a="g-check" data-k="${kind}" data-key="${key}" data-i="${i}">${g.done ? '✓' : ''}</button>
+      <div class="t" data-a="g-check" data-k="${kind}" data-key="${key}" data-i="${i}">${esc(g.t)}</div>
+      <button class="x" data-a="g-del" data-k="${kind}" data-key="${key}" data-i="${i}">×</button></div>`).join('')}
+    ${!arr.length && sug ? `<button class="btn yel sm w" data-a="g-sug" data-k="${kind}" data-key="${key}">✨ おすすめを入れる</button>` : ''}
+    </div>
+    <div class="add"><input placeholder="目標を足す" id="add-${kind}-${key}"><button class="btn sm" data-a="g-add" data-k="${kind}" data-key="${key}">＋</button></div>`;
+}
+
+function viewGoal() {
+  const t = today(), ph = curPhase(t), left = diffDays(t, S.goal.date);
+  const mk = monthKey(t), w = weekStart(t);
+  const m30 = [...Array(30)].map((_, i) => addDays(t, -i)).filter(practiced).length;
+  const gTotal = S.auditions.reduce((s, a) => s, 0);
+  const sent = S.auditions.filter(a => a.status !== 'prep').length, studio = S.auditions.filter(a => a.status === 'studio' || a.status === 'win').length;
+  const linksM = S.links.filter(x => monthKey(x.date) === mk).length;
+  const kpi = (lab, v, goal, unit) => `<div class="kpi">${lab}<b>${v}<small> / ${goal}${unit}</small></b><div class="bar"><i style="width:${Math.min(100, v / goal * 100)}%"></i></div></div>`;
+  return `${header()}
+  <div class="card goalcard">
+    <div class="k">MY GOAL</div>
+    <div class="gt">${esc(S.goal.text)}</div>
+    <div class="days">${md(S.goal.date)}まで あと<b>${Math.max(0, left)}</b>日</div>
+    <button class="btn ghost sm" style="margin-top:10px" data-a="goal-edit">✏️ ゴールを直す</button>
+  </div>
+
+  <div class="card">
+    <div class="h">勝ち筋は3本</div>
+    <div class="pillars">
+      <div class="pillar p1"><i>🙋</i><b>推される</b>事務所から来るオーデを月1〜2本→3本へ</div>
+      <div class="pillar p2"><i>📼</i><b>テープで残る</b>スタジオに呼ばれる率を上げる</div>
+      <div class="pillar p3"><i>🎤</i><b>スタジオで勝つ</b>その場で同じ芝居＋幅を出す</div>
+    </div>
+    <p class="help">新人は事務所から1〜2人しかテープに推薦されないことが多い。だから①は「マネージャーが推したくなる材料」を増やすことが中心。</p>
+  </div>
+
+  <div class="card">
+    <div class="h">📅 ${parse(t).getMonth() + 1}月の目標</div>
+    ${goalList('months', mk, S.months[mk] || [], true)}
+  </div>
+  <div class="card">
+    <div class="h">🗓️ 今週の目標<span class="tag">${md(w)}〜</span></div>
+    ${goalList('weeks', w, S.weeks[w] || [], true)}
+  </div>
+
+  <div class="card">
+    <div class="h">🗺️ 1年のロードマップ</div>
+    ${PHASES.map((p, i) => {
+      const cls = t > p.to ? 'past' : p.id === ph.id ? 'now' : '';
+      const arr = S.phases[p.id] || [];
+      return `<div class="phase ${cls}"><div class="dot">${cls === 'past' ? '✓' : i + 1}</div>
+        <div><span class="pn">${p.e} ${p.n}</span><span class="pr">${md(p.from)}〜${md(p.to)}</span></div>
+        <div class="pbox">${cls === 'now' ? goalList('phases', p.id, arr) : `<div class="help">${arr.map(g => (g.done ? '✅ ' : '・') + esc(g.t)).join('<br>')}</div>`}</div></div>`;
+    }).join('')}
+  </div>
+
+  <div class="card">
+    <div class="h">📊 行動の数字</div>
+    <div class="kpis">
+      ${kpi('練習した日（30日）', m30, 21, '日')}
+      ${kpi('声の引き出しキャラ', S.chars.length, 12, '人')}
+      ${kpi('今月の事務所・現場との接点', linksM, 2, '回')}
+      ${kpi('スタジオ審査に進んだ', studio, 3, '回')}
+    </div>
+    <p class="help">結果（受かる・落ちる）は自分で決められないので、自分で動かせる数字を追う。</p>
+  </div>`;
+}
+
+function viewAud() {
+  const list = S.auditions.slice().sort((a, b) => (a.status === 'prep' ? 0 : 1) - (b.status === 'prep' ? 0 : 1) || (b.deadline || b.created || '').localeCompare(a.deadline || a.created || ''));
+  const n = S.auditions.length, sent = S.auditions.filter(a => a.status !== 'prep').length;
+  const studio = S.auditions.filter(a => ['studio', 'win'].includes(a.status)).length, win = S.auditions.filter(a => a.status === 'win').length;
+  const t = today();
+  return `${header()}
+  <div class="card">
+    <div class="h">🎬 オーディション</div>
+    <div class="stats4"><div><b>${n}</b>来た</div><div><b>${sent}</b>出した</div><div><b>${studio}</b>スタジオ</div><div><b>${win}</b>合格</div></div>
+    <button class="btn main w" style="margin-top:12px;font-size:17px" data-a="aud-new">＋ 事務所からオーデが来た！</button>
+    <p class="help">来たオーデを、最高の状態で出し切るための場所。準備チェック5つを全部うめてから出そう。中身はこのスマホの中だけに保存されるよ。</p>
+  </div>
+  ${list.length ? list.map(a => {
+    const c = a.checks.filter(Boolean).length, dl = a.deadline ? diffDays(t, a.deadline) : null;
+    return `<div class="aud s-${a.status}" data-a="aud-edit" data-v="${a.id}">
+      <div class="at">${esc(a.title || '（作品名未入力）')}</div>
+      <div class="as">${esc(a.role || '')}${a.type ? '・' + esc(a.type) : ''}${a.kind ? '・' + (a.kind === 'tape' ? 'テープ' : 'スタジオ') : ''}</div>
+      <div class="meta"><span class="st st-${a.status}">${STATUS[a.status]}</span>
+        ${a.status === 'prep' && dl !== null ? `<span class="dl ${dl <= 2 ? 'hot' : ''}">締切 ${md(a.deadline)}・あと${dl}日</span>` : ''}
+        ${a.status === 'prep' ? `<span class="dl">準備 ${c}/${PREP.length}</span>` : ''}
+        ${a.stars ? `<span class="dl">${'★'.repeat(a.stars)}</span>` : ''}
+        ${a.status !== 'prep' && !(a.good || a.next) ? `<span class="dl" style="background:var(--lemon-l)">📝 ふりかえり待ち</span>` : ''}</div>
+    </div>`;
+  }).join('') : `<div class="card center" style="text-align:center;color:var(--sub)">まだ記録がないよ。オーデが来たら上のボタンから。</div>`}`;
+}
+
+function viewLog() {
+  const t = today(), w = weekStart(t), rv = S.reviews[w] || {};
+  const start = addDays(weekStart(t), -7 * 11);
+  const cells = [...Array(84)].map((_, i) => addDays(start, i));
+  const lvl = d => { const l = S.logs[d]; if (!l) return 0; const k = Object.values(l.done).filter(Boolean).length + Math.min(l.gacha, 3) / 3; return k >= 5 ? 4 : k >= 3 ? 3 : k >= 1.5 ? 2 : k > 0 ? 1 : 0; };
+  const wd = weekDays(w), wPr = wd.filter(practiced).length, wG = wd.reduce((s, d) => s + (S.logs[d]?.gacha || 0), 0);
+  const memos = Object.entries(S.logs).filter(([, l]) => l.memo).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 5);
+  return `${header()}
+  <div class="card">
+    <div class="h">🔥 練習カレンダー<span class="r" style="font-size:12px;color:var(--sub)">12週間</span></div>
+    <div class="heat">${cells.map(d => d > t ? '<i style="opacity:.25"></i>' : `<i class="l${lvl(d)} ${d === t ? 't' : ''}"></i>`).join('')}</div>
+    <p class="help">色が濃いほどたくさんやった日。空いた日があっても気にしない。また塗ればいい。</p>
+  </div>
+
+  <div class="card">
+    <div class="h">📒 週のふりかえり<span class="tag">${md(w)}〜</span>${S.reviews[w] ? '<span class="r">✅</span>' : ''}</div>
+    <div class="kpis" style="margin-bottom:10px"><div class="kpi">練習した日<b>${wPr}<small> / 5日</small></b></div><div class="kpi">お題ガチャ<b>${wG}<small> 回</small></b></div></div>
+    <div class="field"><label>今週いちばん良かったこと</label><input id="rv-best" value="${esc(rv.best)}"></div>
+    <div class="field"><label>課題をひとつだけ</label><input id="rv-issue" value="${esc(rv.issue)}"></div>
+    <div class="field"><label>来週いちばん力を入れること</label><input id="rv-focus" value="${esc(rv.focus)}"></div>
+    <div class="field"><label>今週の自分に点数（10点満点）</label><div class="score">${[...Array(10)].map((_, i) => `<button class="${rv.score === i + 1 ? 'on' : ''}" data-a="rv-score" data-v="${i + 1}">${i + 1}</button>`).join('')}</div></div>
+    <button class="btn main w" data-a="rv-save">${S.reviews[w] ? '更新する' : 'ふりかえりを保存（💊+1）'}</button>
+  </div>
+
+  <div class="card">
+    <div class="h">🤝 事務所・現場とのつながり<span class="r" style="font-size:12px;color:var(--sub)">今月 ${S.links.filter(x => monthKey(x.date) === monthKey(t)).length}回</span></div>
+    <p class="help">事務所のルールの範囲で。マネージャーが「この人を推そう」と思える材料を渡せたかを記録する。</p>
+    <div class="field"><select id="lk-type">${LINKTYPES.map(x => `<option>${x}</option>`).join('')}</select></div>
+    <div class="add" style="margin-top:0"><input id="lk-memo" placeholder="メモ（例：演じ分けサンプル3種を送った）"><button class="btn sm" data-a="lk-add">＋</button></div>
+    <div class="list-mini" style="margin-top:10px">${S.links.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8).map(x => `<div class="lm"><span class="d">${md(x.date)}</span><span class="b"><b>${esc(x.type)}</b>${x.memo ? '<br>' + esc(x.memo) : ''}</span><button class="x" data-a="lk-del" data-v="${x.id}">×</button></div>`).join('')}</div>
+  </div>
+
+  <div class="card">
+    <div class="h">🎭 声の引き出しキャラ帳<span class="r" style="font-size:13px;color:var(--pink)">${S.chars.length}/12人</span></div>
+    <p class="help">いつでも出せる「持ちキャラ」を貯める。ガチャの結果からも追加できる。12人そろったら役のタイプ別サンプルの材料になる。</p>
+    <div class="charcards">${S.chars.map(c => `<div class="cc"><button class="x" data-a="ch-del" data-v="${c.id}">×</button><b>${esc(c.name)}</b>${esc(c.desc)}${c.memo ? `<div style="color:var(--sub);margin-top:4px">🎚 ${esc(c.memo)}</div>` : ''}</div>`).join('')}</div>
+    <button class="btn yel w" style="margin-top:10px" data-a="ch-new">＋ キャラを追加</button>
+  </div>
+
+  ${memos.length ? `<div class="card"><div class="h">💭 最近の気づき</div><div class="list-mini">${memos.map(([d, l]) => `<div class="lm"><span class="d">${md(d)}</span><span class="b">${esc(l.memo)}</span></div>`).join('')}</div></div>` : ''}
+
+  <div class="card">
+    <div class="h">⚙️ 設定</div>
+    <div class="field"><label>曜日ごとのおすすめモード</label>
+      ${[1, 2, 3, 4, 5, 6, 0].map(d => `<div class="row" style="margin-bottom:6px"><b style="width:26px">${WD[d]}</b><div class="seg" style="flex:1">${Object.entries(MODES).map(([k, m]) => `<button class="${S.dayModes[d] === k ? 'on' : ''}" data-a="daymode" data-d="${d}" data-v="${k}">${m.e}</button>`).join('')}</div></div>`).join('')}
+    </div>
+    <div class="row" style="margin-bottom:8px"><button class="btn ghost sm" data-a="toggle" data-v="sound">${S.settings.sound ? '🔊 音あり' : '🔇 音なし'}</button><button class="btn ghost sm" data-a="toggle" data-v="vibe">${S.settings.vibe ? '📳 バイブあり' : '📴 バイブなし'}</button></div>
+    <div class="row"><button class="btn ghost sm" data-a="export">💾 バックアップを保存</button><button class="btn ghost sm" data-a="import">📂 バックアップから戻す</button></div>
+    <p class="help">記録はこのスマホの中だけ。機種変更の前にバックアップを保存してね。<br><a href="https://nimoji1126.github.io/Dekita/" style="color:var(--vio)">← できた！（スケジュール）を開く</a>　v${APP_VERSION}</p>
+  </div>`;
+}
+
+function viewPet() {
+  const x = xpTotal(), lv = lvOf(x), st = stageOf(lv), nx = STAGES.find(s => s.lv > lv);
+  const bg = BGS[S.pet.wear.bg || 'none'];
+  const owned = new Set(S.pet.owned), list = ITEMS.filter(i => i.s === WTAB);
+  return `${header()}
+  <div class="room" style="background:${bg}">
+    <div class="bubble" id="bubble">${esc(petLine())}</div>
+    <div data-a="pet-tap" style="display:contents">${petSVG({ lv, cls: 'pet', mood: 'happy' })}</div>
+    ${S.pet.wear.bg === 'studio' ? '<div class="onair">ON AIR</div>' : ''}
+    <div class="stage">${st.n}${nx ? `・Lv.${nx.lv}で${nx.n}に！` : '・最終形態'}</div>
+  </div>
+  <div class="petstats"><div><b>Lv.${lv}</b>レベル</div><div><b>🍓×${S.pet.treats}</b>おやつ</div><div><b>💗${S.pet.love}</b>なかよし度</div></div>
+  <div class="row" style="margin-bottom:14px">
+    <button class="btn yel" data-a="feed" ${S.pet.treats ? '' : 'disabled style="opacity:.5"'}>🍓 おやつをあげる</button>
+    <button class="btn main" data-a="cap-open" ${S.capsules ? '' : 'disabled style="opacity:.5"'}>💊 カプセルを開ける（${S.capsules}）</button>
+  </div>
+  <div class="card">
+    <div class="h">👗 着せかえ<span class="r" style="font-size:12px;color:var(--sub)">${S.pet.owned.length}/${ITEMS.length}</span></div>
+    <div class="wtabs">${Object.entries(SLOTS).map(([k, n]) => `<button class="wtab ${WTAB === k ? 'on' : ''}" data-a="wtab" data-v="${k}">${n}</button>`).join('')}</div>
+    <div class="wgrid">
+      <button class="wi ${!S.pet.wear[WTAB] ? 'on' : ''}" data-a="wear" data-v="">なし</button>
+      ${list.map(it => owned.has(it.id)
+        ? `<button class="wi ${S.pet.wear[WTAB] === it.id ? 'on' : ''}" data-a="wear" data-v="${it.id}"><span class="rar" style="color:${RARE[it.r][1]}">${'★'.repeat(it.r)}</span>${itemIcon(it)}${it.n}</button>`
+        : `<div class="wi lock"><span class="rar">${'★'.repeat(it.r)}</span><span class="q">？</span>ひみつ</div>`).join('')}
+    </div>
+    <p class="help">カプセルは「今日のクリア」「レベルアップ」「オーデ提出」「週のふりかえり」でもらえる。中身は開けるまでおたのしみ。</p>
+  </div>
+  <div class="card">
+    <div class="h">✏️ なまえ</div>
+    <div class="add" style="margin-top:0"><input id="petname" value="${esc(S.pet.name)}" maxlength="10"><button class="btn sm yel" data-a="petname">決定</button></div>
+  </div>`;
+}
+
+function render() {
+  const v = { today: viewToday, goal: viewGoal, aud: viewAud, log: viewLog, pet: viewPet }[TAB];
+  app.innerHTML = v();
+  const prep = S.auditions.filter(a => a.status === 'prep').length;
+  tabs.innerHTML = [['today', '🏠', 'きょう'], ['goal', '🎯', 'ゴール'], ['aud', '🎬', 'オーデ'], ['log', '📒', 'きろく'], ['pet', '🐭', S.pet.name]].map(([k, e, n]) =>
+    `<button class="${TAB === k ? 'on' : ''}" data-a="tab" data-v="${k}"><i>${e}</i>${k === 'pet' && S.capsules ? `<span class="badge">${S.capsules}</span>` : ''}${k === 'aud' && prep ? `<span class="badge">${prep}</span>` : ''}${esc(n)}</button>`).join('');
+}
+
+/* ---------- ごほうびの判定 ---------- */
+let lastLv = null;
+function afterChange(el) {
+  const t = today();
+  // 今日のクリア
+  if (doneCount(t) >= itemsFor(t).length && !S.awards.clear[t]) {
+    S.awards.clear[t] = true; S.capsules++;
+    setTimeout(() => { rain(160); sound('clear'); buzz([40, 60, 40, 60, 90]); bigCele('今日クリア！', '💊カプセル +1'); }, 150);
+  }
+  // レベルアップ
+  const lv = lvOf(xpTotal());
+  if (lv > S.awards.lvl) {
+    const prevStage = stageOf(S.awards.lvl).n;
+    S.capsules += lv - S.awards.lvl; S.awards.lvl = lv;
+    const ns = stageOf(lv).n;
+    setTimeout(() => { burst(innerWidth / 2, innerHeight / 3, 120, 1.3); sound('clear'); bigCele(`Lv.${lv} にアップ！`, ns !== prevStage ? `${S.pet.name}が「${ns}」に成長した！` : '💊カプセル +1'); }, 900);
+  }
+  save(); render();
+}
+
+/* ---------- タイマー ---------- */
+let TM = null;
+function openTimer(k) {
+  const p = PRACTICE[k];
+  TM = { k, total: p.m * 60, end: Date.now() + p.m * 60e3, paused: null, done: false };
+  layer.innerHTML = `<div class="timer" id="timer">
+    <div class="tt">${p.e} ${p.t}</div><div class="th">${p.how}</div>
+    <div class="clock"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.25)" stroke-width="12" fill="none"/><circle id="tm-ring" cx="60" cy="60" r="52" stroke="#FFE14D" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 52}" stroke-dashoffset="0"/></svg><div class="num" id="tm-num"></div></div>
+    <div class="tpet">${petSVG({ mood: 'happy' })}</div>
+    <div class="cheer" id="tm-cheer">${esc(S.pet.name)}が見てるよ〜</div>
+    <div class="tbtns"><button class="btn ghost" data-a="tm-pause" id="tm-pause">⏸ 一時停止</button><button class="btn yel" data-a="tm-done">✓ できた！</button></div>
+    <div class="tbtns" style="margin-top:10px"><button class="btn ghost sm" data-a="tm-plus">＋5分</button><button class="btn ghost sm" data-a="tm-close">やめる</button></div>
+  </div>`;
+  tmTick();
+}
+const CHEERS = ['いいね〜！', 'その声すき！', 'あとちょっと！', '集中できてるよ', 'もう半分こえた！', '音響監督も見てる…かも', 'ここでやめたらもったいない〜'];
+function tmTick() {
+  if (!TM) return;
+  const now = TM.paused ?? Date.now(), left = Math.max(0, Math.ceil((TM.end - now) / 1000));
+  const num = document.getElementById('tm-num'), ring = document.getElementById('tm-ring');
+  if (!num) return;
+  num.textContent = `${Math.floor(left / 60)}:${pad(left % 60)}`;
+  ring.style.strokeDashoffset = (2 * Math.PI * 52) * (1 - left / TM.total);
+  if (left % 20 === 0 && left && !TM.paused) document.getElementById('tm-cheer').textContent = pick(CHEERS);
+  if (left === 0 && !TM.done) { TM.done = true; sound('timer'); buzz([200, 100, 200]); document.getElementById('tm-cheer').textContent = '⏰ 時間！「できた！」を押してね'; }
+  setTimeout(tmTick, 500);
+}
+
+/* ---------- シート（入力画面） ---------- */
+function sheet(html) { layer.innerHTML = `<div class="overlay" data-a="sheet-bg"><div class="sheet">${html}</div></div>`; }
+function closeLayer() { layer.innerHTML = ''; TM = null; }
+
+function audSheet(id) {
+  const a = S.auditions.find(x => x.id === id) || { id: uid(), title: '', role: '', type: '', kind: 'tape', deadline: '', status: 'prep', checks: PREP.map(() => false), good: '', next: '', stars: 0, created: today(), _new: true };
+  AUD_DRAFT = JSON.parse(JSON.stringify(a));
+  drawAud();
+}
+let AUD_DRAFT = null;
+function drawAud() {
+  const a = AUD_DRAFT;
+  sheet(`<h3>${a._new ? '🎬 オーデが来た！' : '🎬 オーデの記録'}</h3>
+    <div class="field"><label>作品名</label><input id="a-title" value="${esc(a.title)}"></div>
+    <div class="row"><div class="field" style="flex:1"><label>役名</label><input id="a-role" value="${esc(a.role)}"></div><div class="field" style="flex:1"><label>締切</label><input type="date" id="a-dl" value="${esc(a.deadline)}"></div></div>
+    <div class="field"><label>役のタイプ（年齢・性格など）</label><input id="a-type" value="${esc(a.type)}" placeholder="例：16歳・ツンデレ・ライバル"></div>
+    <div class="field"><label>形式</label><div class="seg">${[['tape', 'テープ'], ['studio', 'スタジオ']].map(([k, n]) => `<button class="${a.kind === k ? 'on' : ''}" data-a="a-kind" data-v="${k}">${n}</button>`).join('')}</div></div>
+    <div class="field"><label>いまの状態</label><div class="seg">${Object.entries(STATUS).map(([k, n]) => `<button class="${a.status === k ? 'on' : ''}" data-a="a-status" data-v="${k}">${n}</button>`).join('')}</div></div>
+    <div class="field"><label>準備チェック（全部うめてから出す）</label>${PREP.map((p, i) => `<div class="chk ${a.checks[i] ? 'on' : ''}" data-a="a-check" data-v="${i}"><span class="ck">${a.checks[i] ? '✓' : ''}</span>${p}</div>`).join('')}</div>
+    ${a.status !== 'prep' ? `<div class="field"><label>出してみてどうだった？（自己評価）</label><div class="score">${[1, 2, 3, 4, 5].map(n => `<button class="${a.stars === n ? 'on' : ''}" data-a="a-star" data-v="${n}">${'★'.repeat(n)}</button>`).join('')}</div></div>
+    <div class="field"><label>良かったこと</label><textarea id="a-good">${esc(a.good)}</textarea></div>
+    <div class="field"><label>次に変えること</label><textarea id="a-next">${esc(a.next)}</textarea></div>` : ''}
+    <div class="row"><button class="btn main" data-a="a-save">保存</button>${a._new ? '' : '<button class="btn ghost sm" style="flex:0 0 auto" data-a="a-del">削除</button>'}</div>`);
+}
+function readAud() {
+  const a = AUD_DRAFT, v = id => document.getElementById(id)?.value;
+  if (!a) return;
+  a.title = v('a-title') ?? a.title; a.role = v('a-role') ?? a.role; a.type = v('a-type') ?? a.type; a.deadline = v('a-dl') ?? a.deadline;
+  if (document.getElementById('a-good')) { a.good = v('a-good'); a.next = v('a-next'); }
+}
+
+/* ---------- カプセル ---------- */
+function openCapsule() {
+  if (!S.capsules) return;
+  S.capsules--;
+  const owned = new Set(S.pet.owned), pool = ITEMS.filter(i => !owned.has(i.id));
+  let prize = null;
+  if (pool.length) {
+    const roll = Math.random(), r = roll < .1 ? 3 : roll < .4 ? 2 : 1;
+    const cand = pool.filter(i => i.r === r);
+    prize = pick(cand.length ? cand : pool);
+    S.pet.owned.push(prize.id);
+  }
+  const treats = prize ? 0 : 5;
+  if (!prize) S.pet.treats += treats;
+  save();
+  sound('gacha');
+  layer.innerHTML = `<div class="cap-ov"><div class="cap"></div><div style="margin-top:20px">ガラガラ…</div></div>`;
+  setTimeout(() => {
+    sound('cap'); burst(innerWidth / 2, innerHeight / 2, 120, 1.2); buzz([30, 50, 30, 50, 80]);
+    const html = prize
+      ? `<div class="prize"><div class="rr" style="color:${RARE[prize.r][1]}">${'★'.repeat(prize.r)} ${RARE[prize.r][0]}</div><div style="width:170px;height:170px;margin:8px auto;border-radius:24px;background:${prize.s === 'bg' ? BGS[prize.id] : 'transparent'}">${petSVG({ wear: { ...S.pet.wear, [prize.s]: prize.id } })}</div><div class="pn">${prize.n}</div>
+          <div class="row"><button class="btn main" data-a="cap-wear" data-v="${prize.id}">すぐ着せる</button><button class="btn ghost" data-a="cap-close">あとで</button></div></div>`
+      : `<div class="prize"><div class="pn">🍓 おやつ×${treats}</div><div class="help">着せかえは全部そろってる！</div><button class="btn main w" data-a="cap-close">やったー</button></div>`;
+    layer.innerHTML = `<div class="cap-ov">${html}</div>`;
+  }, 1300);
+}
+
+/* ---------- ボタンの動き ---------- */
+const ACT = {
+  tab: el => { TAB = el.dataset.v; GACHA = TAB === 'today' ? GACHA : GACHA; render(); scrollTo(0, 0); },
+  mode: el => { S.modeOverride[today()] = el.dataset.v; sound('pop'); afterChange(); },
+  check: el => {
+    const k = el.dataset.v, l = log(today()), on = !l.done[k];
+    l.done[k] = on;
+    if (k === 'gacha' && on && l.gacha < 3) l.gacha = Math.max(l.gacha, 3);
+    S.pet.treats = Math.max(0, S.pet.treats + (on ? 1 : -1));
+    if (on) { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 40); sound('check'); buzz([25, 40, 25]); xpFloat(el, 10); }
+    afterChange();
+  },
+  timer: el => { openTimer(el.dataset.v); sound('pop'); },
+  'tm-pause': () => { if (!TM) return; if (TM.paused) { TM.end += Date.now() - TM.paused; TM.paused = null; document.getElementById('tm-pause').textContent = '⏸ 一時停止'; } else { TM.paused = Date.now(); document.getElementById('tm-pause').textContent = '▶ 再開'; } },
+  'tm-plus': () => { if (!TM) return; TM.end += 300e3; TM.total += 300; TM.done = false; toast('＋5分！ 集中モード続行'); },
+  'tm-close': () => closeLayer(),
+  'tm-done': () => { const k = TM?.k; closeLayer(); if (!k) return; const l = log(today()); if (!l.done[k]) { l.done[k] = true; if (k === 'gacha') l.gacha = Math.max(l.gacha, 3); S.pet.treats++; burst(innerWidth / 2, innerHeight / 2, 80); sound('check'); buzz([25, 40, 25]); xpFloat(null, 10); } afterChange(); },
+  gacha: el => {
+    sound('gacha'); buzz([15, 30, 15]);
+    GACHA = { age: pick(AGES), per: pick(PERS), emo: pick(EMOS), line: pick(LINES) };
+    render();
+    const o = document.querySelector('.odai'); if (o) o.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  },
+  'gacha-done': el => {
+    const l = log(today()); l.gacha++;
+    const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 30); sound('pop'); xpFloat(el, l.gacha <= 10 ? 5 : 0);
+    if (l.gacha >= 3 && !l.done.gacha && itemsFor(today()).includes('gacha')) { l.done.gacha = true; S.pet.treats++; toast('🎲 ガチャ3回クリア！'); }
+    GACHA = { age: pick(AGES), per: pick(PERS), emo: pick(EMOS), line: pick(LINES) };
+    afterChange();
+  },
+  'gacha-save': () => { if (!GACHA) return; charSheet({ name: '', desc: `${GACHA.age}・${GACHA.per}`, memo: '' }); },
+  memo: () => { log(today()).memo = document.getElementById('memo').value.trim(); save(); toast('💭 気づきを保存した'); sound('pop'); },
+  'g-check': el => {
+    const { k, key, i } = el.dataset, arr = S[k][key]; arr[i].done = !arr[i].done;
+    if (arr[i].done) { const r = el.getBoundingClientRect(); burst(r.left + 10, r.top + 10, 50); sound('check'); xpFloat(el, { weeks: 10, months: 20, phases: 50 }[k]); if (arr.every(g => g.done)) setTimeout(() => { rain(100); bigCele('ぜんぶ達成！', 'すごすぎる'); }, 200); }
+    afterChange();
+  },
+  'g-del': el => { const { k, key, i } = el.dataset; S[k][key].splice(i, 1); save(); render(); },
+  'g-add': el => { const { k, key } = el.dataset, inp = document.getElementById(`add-${k}-${key}`); const v = inp.value.trim(); if (!v) return; (S[k][key] ||= []).push({ t: v, done: false }); sound('pop'); save(); render(); },
+  'g-sug': el => { const { k, key } = el.dataset, ph = curPhase().id; S[k][key] = (k === 'months' ? SUGGEST_MONTH : SUGGEST_WEEK)[ph].map(t => ({ t, done: false })); sound('pop'); save(); render(); },
+  'goal-edit': () => sheet(`<h3>🎯 ゴールを直す</h3><div class="field"><label>ゴール</label><input id="ge-t" value="${esc(S.goal.text)}"></div><div class="field"><label>期限</label><input type="date" id="ge-d" value="${S.goal.date}"></div><button class="btn main w" data-a="goal-save">保存</button>`),
+  'goal-save': () => { S.goal.text = document.getElementById('ge-t').value.trim() || S.goal.text; S.goal.date = document.getElementById('ge-d').value || S.goal.date; closeLayer(); save(); render(); },
+  'aud-new': () => audSheet(null),
+  'aud-edit': el => audSheet(el.dataset.v),
+  'a-kind': el => { readAud(); AUD_DRAFT.kind = el.dataset.v; drawAud(); },
+  'a-status': el => { readAud(); AUD_DRAFT.status = el.dataset.v; drawAud(); },
+  'a-check': el => { readAud(); const i = +el.dataset.v; AUD_DRAFT.checks[i] = !AUD_DRAFT.checks[i]; if (AUD_DRAFT.checks[i]) sound('pop'); drawAud(); },
+  'a-star': el => { readAud(); AUD_DRAFT.stars = +el.dataset.v; drawAud(); },
+  'a-save': () => {
+    readAud(); const a = AUD_DRAFT; delete a._new;
+    const i = S.auditions.findIndex(x => x.id === a.id); if (i >= 0) S.auditions[i] = a; else S.auditions.push(a);
+    closeLayer();
+    if (a.status !== 'prep' && !S.awards.aud[a.id]) { S.awards.aud[a.id] = true; S.capsules++; setTimeout(() => { rain(120); sound('clear'); bigCele('提出おつかれさま！', '💊カプセル +1'); }, 100); }
+    if (a.status === 'win') setTimeout(() => { rain(250); bigCele('合格！！！', '役をつかんだ！'); }, 1200);
+    afterChange();
+  },
+  'a-del': () => { if (!confirm('このオーデの記録を消す？')) return; S.auditions = S.auditions.filter(x => x.id !== AUD_DRAFT.id); closeLayer(); save(); render(); },
+  'rv-score': el => { const w = weekStart(today()); readRv(); RV.score = +el.dataset.v; document.querySelectorAll('.score button').forEach(b => b.classList.toggle('on', +b.dataset.v === RV.score)); },
+  'rv-save': el => {
+    const w = weekStart(today()); readRv(); S.reviews[w] = { ...RV };
+    if (!S.awards.rev[w]) { S.awards.rev[w] = true; S.capsules++; rain(100); sound('clear'); bigCele('ふりかえり完了！', '💊カプセル +1'); } else toast('更新した');
+    afterChange();
+  },
+  'lk-add': () => { const memo = document.getElementById('lk-memo').value.trim(), type = document.getElementById('lk-type').value; S.links.push({ id: uid(), date: today(), type, memo }); sound('check'); burst(innerWidth / 2, innerHeight / 2, 50); xpFloat(null, 20); afterChange(); },
+  'lk-del': el => { S.links = S.links.filter(x => x.id !== el.dataset.v); save(); render(); },
+  'ch-new': () => charSheet({ name: '', desc: '', memo: '' }),
+  'ch-save': () => {
+    const name = document.getElementById('c-name').value.trim(); if (!name) { toast('キャラの名前を入れてね'); return; }
+    S.chars.push({ id: uid(), name, desc: document.getElementById('c-desc').value.trim(), memo: document.getElementById('c-memo').value.trim() });
+    closeLayer(); burst(innerWidth / 2, innerHeight / 2, 70); sound('check'); toast(`🎭 ${S.chars.length}人目の持ちキャラ！`); afterChange();
+  },
+  'ch-del': el => { if (!confirm('このキャラを消す？')) return; S.chars = S.chars.filter(c => c.id !== el.dataset.v); save(); render(); },
+  daymode: el => { S.dayModes[el.dataset.d] = el.dataset.v; save(); render(); },
+  toggle: el => { S.settings[el.dataset.v] = !S.settings[el.dataset.v]; save(); render(); },
+  export: () => { const b = new Blob([JSON.stringify(S)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `tsukamu-backup-${today()}.json`; a.click(); },
+  import: () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'application/json'; i.onchange = () => { const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!d.v) throw 0; S = Object.assign(fresh(), d); save(); render(); toast('戻した！'); } catch (e) { toast('読み込めなかった'); } }; r.readAsText(i.files[0]); }; i.click(); },
+  wtab: el => { WTAB = el.dataset.v; render(); },
+  wear: el => { const v = el.dataset.v; if (v) S.pet.wear[WTAB] = v; else delete S.pet.wear[WTAB]; sound('pop'); save(); render(); document.querySelector('.room svg')?.classList.add('bounce'); },
+  feed: () => {
+    if (!S.pet.treats) return; S.pet.treats--; S.pet.love++; save(); render();
+    const p = document.querySelector('.room svg'); p?.classList.add('bounce'); sound('feed'); buzz([20]);
+    const r = p.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 3, 25, .7);
+    document.getElementById('bubble').textContent = pick(['もぐもぐ…しあわせ〜', 'いちごだ！ ありがと〜', 'おいしい！ 明日もがんばろうね', `なかよし度 ${S.pet.love}！ もっと仲良くなろ`]);
+  },
+  'pet-tap': () => { const p = document.querySelector('.room svg'); p.classList.remove('bounce'); void p.getBoundingClientRect(); p.classList.add('bounce'); sound('pop'); document.getElementById('bubble').textContent = petLine(); },
+  'cap-open': () => openCapsule(),
+  'cap-wear': el => { const it = ITEMS.find(i => i.id === el.dataset.v); S.pet.wear[it.s] = it.id; WTAB = it.s; closeLayer(); save(); TAB = 'pet'; render(); },
+  'cap-close': () => { closeLayer(); render(); },
+  petname: () => { S.pet.name = document.getElementById('petname').value.trim() || 'ちゅら'; save(); render(); toast(`よろしくね、${S.pet.name}！`); },
+  'sheet-bg': (el, ev) => { if (ev.target === el) closeLayer(); },
+};
+let RV = {};
+function readRv() { const g = id => document.getElementById(id)?.value ?? ''; RV.best = g('rv-best'); RV.issue = g('rv-issue'); RV.focus = g('rv-focus'); }
+function charSheet(c) {
+  sheet(`<h3>🎭 持ちキャラを追加</h3>
+    <div class="field"><label>名前（自分でつけてOK）</label><input id="c-name" value="${esc(c.name)}" placeholder="例：ツンデレ委員長"></div>
+    <div class="field"><label>どんなキャラ？</label><input id="c-desc" value="${esc(c.desc)}" placeholder="例：高校生・高飛車・照れると早口"></div>
+    <div class="field"><label>声の作り方メモ</label><input id="c-memo" value="${esc(c.memo)}" placeholder="例：響きは鼻の上、語尾を上げる"></div>
+    <button class="btn main w" data-a="ch-save">キャラ帳に入れる</button>`);
+}
+
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-a]'); if (!el) return;
+  const f = ACT[el.dataset.a]; if (f) f(el, ev);
+});
+document.addEventListener('input', ev => { if (ev.target.id?.startsWith('rv-')) readRv(); });
+
+/* ---------- 起動 ---------- */
+(function boot() {
+  const t = today();
+  if (S.pet.name === 'もふ') S.pet.name = 'ちゅら';
+  const lost = S.pet.owned.filter(id => OLD_FUR.includes(id));
+  if (lost.length) { S.pet.owned = S.pet.owned.filter(id => !OLD_FUR.includes(id)); S.capsules += lost.length; }
+  delete S.pet.wear.fur;
+  if (!S.awards.v13) { S.awards.v13 = true; S.capsules += 3; setTimeout(() => { toast('🎁 新しい着せかえが入荷！ カプセル+3'); sound('cap'); burst(innerWidth / 2, 120, 90); }, 900); }
+  const gap = diffDays(S.lastOpen || t, t);
+  S._gap = gap >= 3 && !S.awards.back[t] ? gap : 0;
+  if (S._gap) { S.awards.back[t] = true; S.capsules++; setTimeout(() => { toast('おかえり！ 戻ってきたごほうびにカプセル+1'); sound('cap'); }, 600); }
+  S.lastOpen = t;
+  RV = { ...(S.reviews[weekStart(t)] || {}) };
+  if (S.awards.lvl < lvOf(xpTotal())) S.awards.lvl = lvOf(xpTotal());
+  render();
+  delete S._gap; save();
+})();
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+</script>
+</body>
+</html>
