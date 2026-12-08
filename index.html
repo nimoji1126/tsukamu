@@ -278,7 +278,7 @@ nav.tabs .badge{position:absolute;margin-left:22px;margin-top:-2px;background:va
    つかむ！ — アニメの役をつかむための目標管理
    データはこのスマホの中（localStorage）にだけ保存されます
    ========================================================= */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const KEY = 'tsukamu-v1';
 
 /* ---------- 日付まわり（夜型なので朝4時に日付が切りかわる） ---------- */
@@ -297,20 +297,26 @@ const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(3
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---------- 練習メニュー ---------- */
-const PRACTICE = {
-  warm:     { e: '🔥', t: 'ウォームアップ', m: 5, how: '腹式で「あえいうえおあお」を5行 → 早口ことばを2つ。体と口を起こすだけでOK。' },
-  gacha:    { e: '🎲', t: 'お題ガチャで演じ分け', m: 5, how: '下のガチャで出た「年齢×性格×感情」でセリフを言う。3回まわしたらクリア。' },
-  afureko:  { e: '🎬', t: '消音アフレコ', m: 10, how: '好きなアニメの1シーンを音を消して再生。口パクに合わせてセリフを当てる。長さ（尺）を合わせるのがコツ。' },
-  analysis: { e: '📝', t: '台本読解3行メモ', m: 5, how: 'そのシーンのキャラについて「何がしたい？」「相手とどんな関係？」「気持ちはどう変わる？」を1行ずつ。' },
-  kakeai:   { e: '🗣️', t: '掛け合い練習', m: 10, how: '相手役のセリフを先にスマホで録音して流し、間（ま）とリアクションを合わせて返す。' },
-  onetake:  { e: '🎙️', t: '一発録り→聞き返し', m: 5, how: '取り直しなしで1回だけ録って聞く。テープと同じ芝居をスタジオで出す力がつく。' },
-};
+// 練習メニュー（アプリの「設定 → 練習メニューを編集」で自由に変えられる）
+// lv: どのモードから入るか（0=ちょっとだけ 1=ミニ 2=ふつう 3=ぜんぶ）
+const DEFAULT_MENU = [
+  { id: 'katsuzetsu', e: '👄', t: '滑舌ウォーミングアップ', m: 5, lv: 0, how: '口と舌の体操 → 「あえいうえおあお」を5行 → 早口ことばを2つ。' },
+  { id: 'uiro', e: '📜', t: '外郎売', m: 10, lv: 1, how: '頭から最後まで通しで1回。つっかえても止まらずに最後まで。' },
+  { id: 'fukkin', e: '💪', t: '腹筋', m: 5, lv: 1, how: '声の支えをつくる。回数は自分のペースでOK。' },
+  { id: 'novel', e: '📖', t: '小説を読む', m: 30, lv: 2, how: '30分読む。' },
+  { id: 'anime', e: '📺', t: 'アニメを1本見る', m: 25, lv: 3, how: '1話見る。いいなと思った芝居があったら「今日の気づき」にひとことメモ。' },
+];
 const MODES = {
-  tiny: { e: '🐢', t: '5分だけ', items: ['warm'], note: 'しんどい日はこれだけで100点。' },
-  mini: { e: '🐇', t: 'ミニ15分', items: ['warm', 'gacha', 'onetake'] },
-  std:  { e: '🚀', t: '標準30分', items: ['warm', 'gacha', 'afureko', 'analysis', 'onetake'] },
-  full: { e: '🔥', t: 'がっつり60分', items: ['warm', 'gacha', 'afureko', 'analysis', 'kakeai', 'onetake'] },
+  tiny: { e: '🐢', n: 'ちょっとだけ', i: 0, note: 'しんどい日はこれだけで100点。' },
+  mini: { e: '🐇', n: 'ミニ', i: 1 },
+  std:  { e: '🚀', n: 'ふつう', i: 2 },
+  full: { e: '🔥', n: 'ぜんぶ', i: 3 },
 };
+const menu = () => (S && S.menu) || DEFAULT_MENU;
+const P = k => menu().find(x => x.id === k) || { id: k, e: '✅', t: '練習', m: 5, how: '' };
+const modeItems = mk => menu().filter(x => x.lv <= MODES[mk].i).map(x => x.id);
+const modeMin = mk => menu().filter(x => x.lv <= MODES[mk].i).reduce((s, x) => s + (+x.m || 0), 0);
+const modeLabel = mk => `${MODES[mk].n}${modeMin(mk)}分`;
 // 曜日ごとのおすすめ（木曜午後はりあら、土日はベイブレードがあるので軽め）
 const DEFAULT_DAYMODES = { 0: 'mini', 1: 'std', 2: 'std', 3: 'std', 4: 'mini', 5: 'std', 6: 'mini' };
 const DAY_NOTE = { 4: '木曜の午後はりあら。午前のうちにサクッと！', 0: '週末はベイブレードの日。軽めでOK', 6: '週末はベイブレードの日。軽めでOK' };
@@ -324,7 +330,7 @@ const LINES = ['ちょっと待って、それ本気で言ってるの？', 'あ
 /* ---------- ゴールと計画（最初の設定。アプリ上で自由に直せる） ---------- */
 const PHASES = [
   { id: 'p1', n: '引き出しを作る', e: '🧰', from: '2026-12-08', to: '2027-02-28',
-    ms: ['声の引き出しキャラを12人つくる', '消音アフレコを週3回できるようになる', 'マネージャーに1年の目標と「回してほしい役のタイプ」を伝える', '来たオーデは全部、締切の前日までに提出する'] },
+    ms: ['声の引き出しキャラを12人つくる', '外郎売を通しでスラスラ言えるようになる', 'マネージャーに1年の目標と「回してほしい役のタイプ」を伝える', '来たオーデは全部、締切の前日までに提出する'] },
   { id: 'p2', n: '見せる', e: '📣', from: '2027-03-01', to: '2027-05-31',
     ms: ['役のタイプ別の演じ分けサンプル（3〜5種）を作って事務所に渡す', '月1回「できるようになったこと」をマネージャーに報告する', '一発録りでテープと同じ芝居ができる'] },
   { id: 'p3', n: '勝ちにいく', e: '⚔️', from: '2027-06-01', to: '2027-09-30',
@@ -339,10 +345,10 @@ const SUGGEST_MONTH = {
   p4: ['オーデは全部ベストの状態で出す', '現場で名刺交換・あいさつ', '練習のペースを落とさない'],
 };
 const SUGGEST_WEEK = {
-  p1: ['今日のメニューを5日やる', 'お題ガチャを15回まわす', '声の引き出しキャラを1人つくる', '消音アフレコ用のシーンを3つ選ぶ'],
-  p2: ['サンプル用の芝居を1本録る', 'ガチャ15回', 'マネージャーへの報告メモを書く'],
-  p3: ['一発録りを3回', '前回のオーデの課題を1つ練習', '掛け合い練習を2回'],
-  p4: ['練習を5日', '台本読解3行メモを3回', '週の振り返りを書く'],
+  p1: ['今日のメニューを5日やる', '外郎売を通しで5回', '声の引き出しキャラを1人つくる', '消音アフレコ用のシーンを3つ選ぶ'],
+  p2: ['サンプル用の芝居を1本録る', '小説を声に出して読む日を3日', 'マネージャーへの報告メモを書く'],
+  p3: ['外郎売を録音して聞き返す', '前回のオーデの課題を1つ練習', '腹筋を5日'],
+  p4: ['練習を5日', 'アニメを見て気づきを3つメモ', '週の振り返りを書く'],
 };
 const PREP = ['作品・原作を調べた', 'キャラの目的・関係・気持ちの変化を書いた', 'ちがう芝居を3パターン用意した', '読み方・アクセントを確認した', '一発録りでも同じ芝居ができる'];
 const STATUS = { prep: '準備中', sent: '提出・結果待ち', studio: 'スタジオ審査へ', win: '合格！', lose: '今回は見送り' };
@@ -394,7 +400,7 @@ function fresh() {
     phases: Object.fromEntries(PHASES.map(p => [p.id, p.ms.map(x => ({ t: x, done: false }))])),
     months: { [monthKey(t)]: SUGGEST_MONTH.p1.map(x => ({ t: x, done: false })) },
     weeks: { [w]: SUGGEST_WEEK.p1.map(x => ({ t: x, done: false })) },
-    logs: {}, modeOverride: {}, dayModes: { ...DEFAULT_DAYMODES },
+    logs: {}, modeOverride: {}, dayModes: { ...DEFAULT_DAYMODES }, menu: DEFAULT_MENU.map(x => ({ ...x })),
     auditions: [], links: [], reviews: {}, chars: [],
     pet: { name: 'ちゅら', owned: [], wear: {}, treats: 0, love: 0 },
     capsules: 1, awards: { clear: {}, lvl: 1, aud: {}, rev: {}, back: {} },
@@ -429,7 +435,7 @@ const stageOf = lv => [...STAGES].reverse().find(s => lv >= s.lv);
 /* ---------- ふだん使う計算 ---------- */
 const curPhase = (d = today()) => PHASES.find(p => d <= p.to) || PHASES[PHASES.length - 1];
 const modeFor = d => S.modeOverride[d] || S.dayModes[parse(d).getDay()] || 'std';
-const itemsFor = d => MODES[modeFor(d)].items;
+const itemsFor = d => modeItems(modeFor(d));
 const doneCount = d => { const l = S.logs[d]; return l ? itemsFor(d).filter(k => l.done[k]).length : 0; };
 const practiced = d => { const l = S.logs[d]; return !!l && (Object.values(l.done).some(Boolean) || l.gacha > 0); };
 const totalDays = () => Object.keys(S.logs).filter(practiced).length;
@@ -619,7 +625,7 @@ function petLine() {
   if (n >= all) return pick([`今日のぶんクリア！ ${nm}、鼻が高いよ〜`, `すごい！ 今日のあなた、主役の顔してる`, `クリアおめでとう！ おやつで乾杯しよ`]);
   if (n > 0) return pick([`あと${all - n}こ！ いい流れ来てる〜`, `その調子！ 次の1こ、いっしょにいこ`, `いま止まったらもったいないよ〜`]);
   const h = new Date().getHours();
-  return pick([h < 11 ? 'おはよ！ まずはウォームアップ5分だけやってみよ？' : 'ねぇねぇ、今日はまだ一緒に練習してないよ？', 'ガチャまわしてみる？ 何が出るかな〜', '1こだけやろ。1こやったら、たぶんもう1こやりたくなるよ']);
+  return pick([h < 11 ? 'おはよ！ まずはウォームアップ5分だけやってみよ？' : 'ねぇねぇ、今日はまだ一緒に練習してないよ？', '外郎売、今日も通してみる？', '1こだけやろ。1こやったら、たぶんもう1こやりたくなるよ']);
 }
 
 /* ---------- 画面 ---------- */
@@ -656,37 +662,28 @@ function viewToday() {
 
   ${next ? `<div class="card hero">
     <div class="lbl">いまやる1つ　${n}/${items.length}</div>
-    <div class="ttl">${PRACTICE[next].e} ${PRACTICE[next].t}<span class="min">${PRACTICE[next].m}分</span></div>
-    <div class="how">${PRACTICE[next].how}</div>
+    <div class="ttl">${P(next).e} ${P(next).t}<span class="min">${P(next).m}分</span></div>
+    <div class="how">${P(next).how}</div>
     <div class="row"><button class="btn start" data-a="timer" data-v="${next}">▶ タイマーでスタート</button></div>
     <div class="row" style="margin-top:10px"><button class="btn done" data-a="check" data-v="${next}">✓ もうやった！</button></div>
   </div>` : `<div class="card hero clear">
     <div class="lbl">TODAY CLEAR</div>
     <div class="ttl">🎉 今日のぶんクリア！</div>
-    <div class="how">余裕があればガチャをもう少し。なければ今日はここで終わってOK。</div>
+    <div class="how">余裕があればもう少し。なければ今日はここで終わってOK。</div>
     <button class="btn start" data-a="tab" data-v="pet">💊 ${esc(S.pet.name)}の部屋でカプセルを開ける</button>
   </div>`}
 
   <div class="card">
-    <div class="h">今日のモード<span class="tag">${['日', '月', '火', '水', '木', '金', '土'][dow]}曜のおすすめ：${MODES[S.dayModes[dow]].t}</span></div>
-    <div class="modes">${Object.entries(MODES).map(([k, m]) => `<button class="mode ${k === mode ? 'on' : ''}" data-a="mode" data-v="${k}"><i>${m.e}</i>${m.t}</button>`).join('')}</div>
+    <div class="h">今日のモード<span class="tag">${['日', '月', '火', '水', '木', '金', '土'][dow]}曜のおすすめ：${modeLabel(S.dayModes[dow])}</span></div>
+    <div class="modes">${Object.entries(MODES).map(([k, m]) => `<button class="mode ${k === mode ? 'on' : ''}" data-a="mode" data-v="${k}"><i>${m.e}</i>${modeLabel(k)}</button>`).join('')}</div>
     ${DAY_NOTE[dow] ? `<p class="help">💡 ${DAY_NOTE[dow]}</p>` : ''}${MODES[mode].note ? `<p class="help">🐢 ${MODES[mode].note}</p>` : ''}
     <div class="items">${items.map(k => `<div class="it ${l.done[k] ? 'done' : ''}">
         <button class="ck" data-a="check" data-v="${k}">${l.done[k] ? '✓' : ''}</button>
-        <div class="tx" data-a="check" data-v="${k}">${PRACTICE[k].e} ${PRACTICE[k].t}<small>${PRACTICE[k].m}分${k === 'gacha' ? `・いま${l.gacha}回` : ''}</small></div>
+        <div class="tx" data-a="check" data-v="${k}">${P(k).e} ${P(k).t}<small>${P(k).m}分</small></div>
         ${l.done[k] ? '' : `<button class="play" data-a="timer" data-v="${k}">▶</button>`}
       </div>`).join('')}</div>
   </div>
 
-  <div class="card">
-    <div class="h">🎲 お題ガチャ<span class="tag">演じ分け</span><span class="r" style="font-size:13px;color:var(--sub)">今日 ${l.gacha}回</span></div>
-    <button class="gacha-btn" data-a="gacha">ガチャをまわす！</button>
-    ${GACHA ? `<div class="odai">
-      <div class="chips"><span class="chip c-age">👤 ${GACHA.age}</span><span class="chip c-per">💫 ${GACHA.per}</span><span class="chip c-emo">💓 ${GACHA.emo}</span></div>
-      <div class="line">「${GACHA.line}」</div>
-      <div class="row"><button class="btn mint" data-a="gacha-done">✓ 言えた！</button><button class="btn ghost sm" data-a="gacha-save" style="flex:0 0 auto">📒 キャラ帳へ</button></div>
-    </div>` : `<p class="help">年齢・性格・感情がランダムに出るよ。オーデで「年齢を変えて」「性格を変えて」と言われても対応できる幅を作る練習。</p>`}
-  </div>
 
   <div class="card">
     <div class="h">今週のスタンプ<span class="r" style="font-size:12px;color:var(--sub)">目標 5日（休んでもリセットなし）</span></div>
@@ -803,7 +800,7 @@ function viewLog() {
   const start = addDays(weekStart(t), -7 * 11);
   const cells = [...Array(84)].map((_, i) => addDays(start, i));
   const lvl = d => { const l = S.logs[d]; if (!l) return 0; const k = Object.values(l.done).filter(Boolean).length + Math.min(l.gacha, 3) / 3; return k >= 5 ? 4 : k >= 3 ? 3 : k >= 1.5 ? 2 : k > 0 ? 1 : 0; };
-  const wd = weekDays(w), wPr = wd.filter(practiced).length, wG = wd.reduce((s, d) => s + (S.logs[d]?.gacha || 0), 0);
+  const wd = weekDays(w), wPr = wd.filter(practiced).length, wG = wd.reduce((s, d) => s + Object.entries(S.logs[d]?.done || {}).filter(([, v]) => v).reduce((a, [k]) => a + (+P(k).m || 0), 0), 0);
   const memos = Object.entries(S.logs).filter(([, l]) => l.memo).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 5);
   return `${header()}
   <div class="card">
@@ -814,7 +811,7 @@ function viewLog() {
 
   <div class="card">
     <div class="h">📒 週のふりかえり<span class="tag">${md(w)}〜</span>${S.reviews[w] ? '<span class="r">✅</span>' : ''}</div>
-    <div class="kpis" style="margin-bottom:10px"><div class="kpi">練習した日<b>${wPr}<small> / 5日</small></b></div><div class="kpi">お題ガチャ<b>${wG}<small> 回</small></b></div></div>
+    <div class="kpis" style="margin-bottom:10px"><div class="kpi">練習した日<b>${wPr}<small> / 5日</small></b></div><div class="kpi">練習した時間<b>${wG}<small> 分</small></b></div></div>
     <div class="field"><label>今週いちばん良かったこと</label><input id="rv-best" value="${esc(rv.best)}"></div>
     <div class="field"><label>課題をひとつだけ</label><input id="rv-issue" value="${esc(rv.issue)}"></div>
     <div class="field"><label>来週いちばん力を入れること</label><input id="rv-focus" value="${esc(rv.focus)}"></div>
@@ -832,7 +829,7 @@ function viewLog() {
 
   <div class="card">
     <div class="h">🎭 声の引き出しキャラ帳<span class="r" style="font-size:13px;color:var(--pink)">${S.chars.length}/12人</span></div>
-    <p class="help">いつでも出せる「持ちキャラ」を貯める。ガチャの結果からも追加できる。12人そろったら役のタイプ別サンプルの材料になる。</p>
+    <p class="help">いつでも出せる「持ちキャラ」を貯める。12人そろったら役のタイプ別サンプルの材料になる。</p>
     <div class="charcards">${S.chars.map(c => `<div class="cc"><button class="x" data-a="ch-del" data-v="${c.id}">×</button><b>${esc(c.name)}</b>${esc(c.desc)}${c.memo ? `<div style="color:var(--sub);margin-top:4px">🎚 ${esc(c.memo)}</div>` : ''}</div>`).join('')}</div>
     <button class="btn yel w" style="margin-top:10px" data-a="ch-new">＋ キャラを追加</button>
   </div>
@@ -841,6 +838,7 @@ function viewLog() {
 
   <div class="card">
     <div class="h">⚙️ 設定</div>
+    <button class="btn yel w" style="margin-bottom:12px" data-a="menu-edit">✏️ 練習メニューを編集</button>
     <div class="field"><label>曜日ごとのおすすめモード</label>
       ${[1, 2, 3, 4, 5, 6, 0].map(d => `<div class="row" style="margin-bottom:6px"><b style="width:26px">${WD[d]}</b><div class="seg" style="flex:1">${Object.entries(MODES).map(([k, m]) => `<button class="${S.dayModes[d] === k ? 'on' : ''}" data-a="daymode" data-d="${d}" data-v="${k}">${m.e}</button>`).join('')}</div></div>`).join('')}
     </div>
@@ -914,7 +912,7 @@ function afterChange(el) {
 /* ---------- タイマー ---------- */
 let TM = null;
 function openTimer(k) {
-  const p = PRACTICE[k];
+  const p = P(k);
   TM = { k, total: p.m * 60, end: Date.now() + p.m * 60e3, paused: null, done: false };
   layer.innerHTML = `<div class="timer" id="timer">
     <div class="tt">${p.e} ${p.t}</div><div class="th">${p.how}</div>
@@ -1069,6 +1067,11 @@ const ACT = {
     closeLayer(); burst(innerWidth / 2, innerHeight / 2, 70); sound('check'); toast(`🎭 ${S.chars.length}人目の持ちキャラ！`); afterChange();
   },
   'ch-del': el => { if (!confirm('このキャラを消す？')) return; S.chars = S.chars.filter(c => c.id !== el.dataset.v); save(); render(); },
+  'menu-edit': () => { MENU_DRAFT = menu().map(x => ({ ...x })); drawMenu(); },
+  'mn-lv': el => { readMenu(); MENU_DRAFT[+el.dataset.i].lv = +el.dataset.v; drawMenu(); },
+  'mn-del': el => { readMenu(); MENU_DRAFT.splice(+el.dataset.v, 1); drawMenu(); },
+  'mn-add': () => { readMenu(); MENU_DRAFT.push({ id: 'm' + uid(), e: '✅', t: '', m: 10, lv: 2, how: '' }); drawMenu(); document.querySelector('.sheet').scrollTop = 1e6; },
+  'mn-save': () => { readMenu(); const list = MENU_DRAFT.filter(x => x.t); if (!list.length) { toast('練習を1つは入れてね'); return; } S.menu = list; closeLayer(); toast('メニューを保存した'); afterChange(); },
   daymode: el => { S.dayModes[el.dataset.d] = el.dataset.v; save(); render(); },
   toggle: el => { S.settings[el.dataset.v] = !S.settings[el.dataset.v]; save(); render(); },
   export: () => { const b = new Blob([JSON.stringify(S)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `tsukamu-backup-${today()}.json`; a.click(); },
@@ -1088,7 +1091,29 @@ const ACT = {
   petname: () => { S.pet.name = document.getElementById('petname').value.trim() || 'ちゅら'; save(); render(); toast(`よろしくね、${S.pet.name}！`); },
   'sheet-bg': (el, ev) => { if (ev.target === el) closeLayer(); },
 };
-let RV = {};
+let RV = {}, MENU_DRAFT = null;
+const LV_ICON = ['🐢', '🐇', '🚀', '🔥'];
+function drawMenu() {
+  sheet(`<h3>✏️ 練習メニュー</h3>
+    <p class="help">それぞれ「どのモードから入れるか」を選べるよ。🐢ちょっとだけ → 🐇ミニ → 🚀ふつう → 🔥ぜんぶ の順に増えていく。</p>
+    ${MENU_DRAFT.map((x, i) => `<div class="card" style="padding:12px;margin:10px 0;background:#FAF6FF;box-shadow:none">
+      <div class="row"><input id="mn-e-${i}" value="${esc(x.e)}" style="width:52px;text-align:center;border:2px solid var(--line);border-radius:12px;padding:8px" maxlength="2">
+        <input id="mn-t-${i}" value="${esc(x.t)}" placeholder="練習の名前" style="flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:8px">
+        <button class="btn ghost sm" style="flex:0 0 auto" data-a="mn-del" data-v="${i}">×</button></div>
+      <div class="row" style="margin-top:8px"><input id="mn-m-${i}" type="number" min="1" max="180" value="${esc(x.m)}" style="width:70px;border:2px solid var(--line);border-radius:12px;padding:8px"><span style="font-size:13px">分</span>
+        <div class="seg" style="flex:1;justify-content:flex-end">${LV_ICON.map((ic, lv) => `<button class="${x.lv === lv ? 'on' : ''}" data-a="mn-lv" data-i="${i}" data-v="${lv}">${ic}</button>`).join('')}</div></div>
+      <input id="mn-h-${i}" value="${esc(x.how)}" placeholder="やり方メモ（なくてもOK）" style="width:100%;margin-top:8px;border:2px solid var(--line);border-radius:12px;padding:8px">
+    </div>`).join('')}
+    <button class="btn ghost w" data-a="mn-add">＋ 練習を足す</button>
+    <div class="row" style="margin-top:12px"><button class="btn main" data-a="mn-save">保存</button></div>`);
+}
+function readMenu() {
+  MENU_DRAFT.forEach((x, i) => {
+    const g = k => document.getElementById(`mn-${k}-${i}`);
+    if (!g('t')) return;
+    x.e = g('e').value.trim() || '✅'; x.t = g('t').value.trim(); x.m = Math.max(1, Math.min(180, parseInt(g('m').value) || 5)); x.how = g('h').value.trim();
+  });
+}
 function readRv() { const g = id => document.getElementById(id)?.value ?? ''; RV.best = g('rv-best'); RV.issue = g('rv-issue'); RV.focus = g('rv-focus'); }
 function charSheet(c) {
   sheet(`<h3>🎭 持ちキャラを追加</h3>
@@ -1108,6 +1133,10 @@ document.addEventListener('input', ev => { if (ev.target.id?.startsWith('rv-')) 
 (function boot() {
   const t = today();
   if (S.pet.name === 'もふ') S.pet.name = 'ちゅら';
+  if (!S.awards.menu2) { S.awards.menu2 = true; S.menu = DEFAULT_MENU.map(x => ({ ...x }));
+    const sw = { 'お題ガチャを15回まわす': '外郎売を通しで5回', 'ガチャ15回': '小説を声に出して読む日を3日', '消音アフレコ用のシーンを3つ選ぶ': '見たいアニメを3本決める' };
+    for (const arr of Object.values(S.weeks)) arr.forEach(g => { if (sw[g.t]) g.t = sw[g.t]; });
+    (S.phases.p1 || []).forEach(g => { if (g.t === '消音アフレコを週3回できるようになる') g.t = '外郎売を通しでスラスラ言えるようになる'; }); }
   const lost = S.pet.owned.filter(id => OLD_FUR.includes(id));
   if (lost.length) { S.pet.owned = S.pet.owned.filter(id => !OLD_FUR.includes(id)); S.capsules += lost.length; }
   delete S.pet.wear.fur;

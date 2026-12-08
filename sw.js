@@ -1,6 +1,6 @@
 // オフラインでも開けるようにする仕組み（Service Worker）
 // アプリを更新したら下の数字を上げると、スマホ側も新しい版に入れ替わります
-const CACHE = 'tsukamu-v1';
+const CACHE = 'tsukamu-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './maskable-512.png'];
 
 self.addEventListener('install', e => {
